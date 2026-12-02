@@ -56,6 +56,13 @@ def signal_frame(df, freq):
     s = pd.Series(df.value.values, index=pd.to_datetime(df.date)).sort_index()
     if freq == "D":
         s = s.resample("W-FRI").last().dropna()
+    elif freq in ("M", "Q", "SA", "A"):
+        # put on a regular calendar so a missing period (e.g. Oct 2025 CPI, never published
+        # due to the shutdown) can't shift y/y comparisons; fill short interior gaps linearly
+        rule = {"M": "MS", "Q": "QS", "SA": "6MS", "A": "YS"}[freq]
+        full = pd.date_range(s.index[0], s.index[-1], freq=rule)
+        if len(full) and full.isin(s.index).mean() > 0.9:
+            s = s.reindex(full).interpolate(limit=2, limit_area="inside").dropna()
     return s
 
 

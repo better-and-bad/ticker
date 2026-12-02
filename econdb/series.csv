@@ -27,7 +27,7 @@ CUSR0000SAF11,Grocery inflation (food at home),inflation,yoy,down,idx,cpi
 CUSR0000SEFV,Restaurant inflation (food away from home),inflation,yoy,down,idx,cpi
 CPIENGSL,Energy inflation,inflation,yoy,down,idx,cpi
 CUSR0000SEHF01,Electricity price inflation,inflation,yoy,down,idx,cpi
-CUSR0000SETE,Car insurance inflation,inflation,yoy,down,idx,cpi
+CUUR0000SETE,Car insurance inflation,inflation,yoy,down,idx,cpi
 CPIMEDSL,Medical care inflation,inflation,yoy,down,idx,cpi
 CUSR0000SETA01,New car inflation,inflation,yoy,down,idx,cpi
 CUSR0000SETA02,Used car inflation,inflation,yoy,down,idx,cpi
