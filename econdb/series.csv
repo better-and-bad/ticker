@@ -1,0 +1,107 @@
+id,name,category,transform,good,fmt,release
+UNRATE,Unemployment rate,labor,level,down,pct,jobs
+U6RATE,Underemployment rate (U-6),labor,level,down,pct,jobs
+PAYEMS,Jobs added (nonfarm payrolls),labor,diff,up,k,jobs
+LNS12300060,Prime-age (25-54) employment rate,labor,level,up,pct,jobs
+CIVPART,Labor force participation,labor,level,up,pct,jobs
+CES0500000003,Average hourly earnings,labor,yoy,up,usd,jobs
+AWHAETP,Average weekly hours (private),labor,level,,num,jobs
+LNS13025703,Share of unemployed out 27+ weeks,labor,level,down,pct,jobs
+LNS14000006,Black unemployment rate,labor,level,down,pct,jobs
+LNS14000009,Hispanic unemployment rate,labor,level,down,pct,jobs
+LNS14000012,Teen (16-19) unemployment rate,labor,level,down,pct,jobs
+JTSJOL,Job openings,labor,level,up,k,jolts
+JTSHIR,Hiring rate,labor,level,up,pct,jolts
+JTSQUR,Quit rate,labor,level,up,pct,jolts
+JTSLDR,Layoff rate,labor,level,down,pct,jolts
+ICSA,Initial jobless claims,labor,level,down,count,claims
+CCSA,Continuing jobless claims,labor,level,down,count,claims
+CPIAUCSL,Inflation (CPI),inflation,yoy,down,idx,cpi
+CPILFESL,Core inflation (CPI ex food & energy),inflation,yoy,down,idx,cpi
+PCEPI,PCE inflation,inflation,yoy,down,idx,pce
+PCEPILFE,Core PCE inflation (Fed target gauge),inflation,yoy,down,idx,pce
+CUSR0000SAH1,Shelter inflation,inflation,yoy,down,idx,cpi
+CUSR0000SEHA,Rent inflation,inflation,yoy,down,idx,cpi
+CPIUFDSL,Food inflation,inflation,yoy,down,idx,cpi
+CUSR0000SAF11,Grocery inflation (food at home),inflation,yoy,down,idx,cpi
+CUSR0000SEFV,Restaurant inflation (food away from home),inflation,yoy,down,idx,cpi
+CPIENGSL,Energy inflation,inflation,yoy,down,idx,cpi
+CUSR0000SEHF01,Electricity price inflation,inflation,yoy,down,idx,cpi
+CUSR0000SETE,Car insurance inflation,inflation,yoy,down,idx,cpi
+CPIMEDSL,Medical care inflation,inflation,yoy,down,idx,cpi
+CUSR0000SETA01,New car inflation,inflation,yoy,down,idx,cpi
+CUSR0000SETA02,Used car inflation,inflation,yoy,down,idx,cpi
+CUUR0000SEEB,Tuition & childcare inflation,inflation,yoy,down,idx,cpi
+APU0000708111,Price of a dozen eggs,inflation,level,down,usd,cpi
+APU0000703112,Price of ground beef (per lb),inflation,level,down,usd,cpi
+APU0000717311,Price of ground coffee (per lb),inflation,level,down,usd,cpi
+GASREGW,Gas price (regular gallon),inflation,level,down,usd,weekly
+PPIFIS,Producer prices (PPI final demand),inflation,yoy,down,idx,ppi
+IR,Import prices,inflation,yoy,down,idx,ppi
+T5YIE,5-yr inflation expectations (bond market),inflation,level,,pct,daily
+MICH,1-yr inflation expectations (consumers),inflation,level,down,pct,sentiment
+A191RL1Q225SBEA,Real GDP growth (annualized),growth,level,up,pct,gdp
+GDPNOW,Atlanta Fed GDPNow estimate,growth,level,up,pct,gdp
+INDPRO,Industrial production,growth,yoy,up,idx,industry
+RSAFS,Retail sales,growth,yoy,up,usd_mn,retail
+RRSFS,Real retail sales,growth,yoy,up,usd_mn,retail
+PCEC96,Real consumer spending,growth,yoy,up,usd_bn,pce
+DSPIC96,Real disposable income,growth,yoy,up,usd_bn,pce
+PSAVERT,Personal saving rate,growth,level,,pct,pce
+TCU,Capacity utilization,growth,level,,pct,industry
+DGORDER,Durable goods orders,growth,yoy,up,usd_mn,industry
+CP,Corporate profits (after tax),growth,yoy,,usd_bn,gdp
+OPHNFB,Labor productivity,growth,yoy,up,idx,gdp
+BABATOTALSAUS,New business applications,growth,level,up,count,business
+SAHMREALTIME,Sahm rule recession indicator,growth,level,down,num,jobs
+RECPROUSM156N,Recession probability (smoothed),growth,level,down,pct,monthly
+HOUST,Housing starts,housing,level,up,k,housing
+PERMIT,Building permits,housing,level,up,k,housing
+CSUSHPINSA,Home prices (Case-Shiller),housing,yoy,,idx,housing
+MSPUS,Median home sale price,housing,level,,usd,housing
+EXHOSLUSM495S,Existing home sales,housing,level,up,count,housing
+HSN1F,New home sales,housing,level,up,k,housing
+MSACSR,Months of new-home supply,housing,level,,num,housing
+FIXHAI,Housing affordability index,housing,level,up,num,housing
+MORTGAGE30US,30-yr mortgage rate,housing,level,down,pct,weekly
+RRVRUSQ156N,Rental vacancy rate,housing,level,,pct,housing
+RHORUSQ156N,Homeownership rate,housing,level,up,pct,housing
+DFF,Fed funds rate,rates,level,,pct,daily
+DGS2,2-yr Treasury yield,rates,level,,pct,daily
+DGS10,10-yr Treasury yield,rates,level,,pct,daily
+DGS30,30-yr Treasury yield,rates,level,,pct,daily
+T10Y2Y,Yield curve (10y minus 2y),rates,level,,pct,daily
+T10Y3M,Yield curve (10y minus 3m),rates,level,,pct,daily
+DFII10,10-yr real yield (TIPS),rates,level,,pct,daily
+WALCL,Fed balance sheet,rates,level,,usd_mn,weekly
+M2SL,Money supply (M2),rates,yoy,,usd_bn,monthly
+SP500,S&P 500,markets,level,up,num,daily
+NASDAQCOM,Nasdaq composite,markets,level,up,num,daily
+VIXCLS,VIX (fear index),markets,level,down,num,daily
+DTWEXBGS,Dollar index (broad),markets,level,,num,daily
+BAMLH0A0HYM2,Junk-bond spread,markets,level,down,pct,daily
+BAMLC0A0CM,Investment-grade bond spread,markets,level,down,pct,daily
+NFCI,Financial conditions (Chicago Fed),markets,level,down,num,weekly
+STLFSI4,Financial stress (St. Louis Fed),markets,level,down,num,weekly
+DRCCLACBS,Credit card delinquency rate,households,level,down,pct,quarterly
+DRSFRMACBS,Mortgage delinquency rate,households,level,down,pct,quarterly
+TERMCBCCALLNS,Credit card interest rate,households,level,down,pct,quarterly
+TOTALSL,Consumer credit outstanding,households,yoy,,usd_bn,monthly
+TDSP,Household debt service ratio,households,level,down,pct,quarterly
+HDTGPDUSQ163N,Household debt (% of GDP),households,level,down,pct,quarterly
+MEHOINUSA672N,Real median household income,households,level,up,usd,annual
+SIPOVGINIUSA,Income inequality (Gini index),households,level,down,num,annual
+UMCSENT,Consumer sentiment (U. Michigan),households,level,up,num,sentiment
+USEPUINDXD,Economic policy uncertainty,households,level,down,num,daily
+GFDEBTN,Federal debt,fiscal,level,,usd_mn,quarterly
+GFDEGDQ188S,Federal debt (% of GDP),fiscal,level,down,pct,quarterly
+FYFSGDA188S,Federal surplus/deficit (% of GDP),fiscal,level,up,pct,annual
+MTSDS133FMS,Monthly federal surplus/deficit,fiscal,level,up,usd_mn,monthly
+A091RC1Q027SBEA,Federal interest payments,fiscal,level,down,usd_bn,gdp
+B235RC1Q027SBEA,Customs duties (tariff revenue),fiscal,level,,usd_bn,gdp
+BOPGSTB,Trade balance,trade,level,,usd_mn,trade
+DCOILWTICO,Oil price (WTI),commodities,level,,usd,daily
+DCOILBRENTEU,Oil price (Brent),commodities,level,,usd,daily
+DHHNGSP,Natural gas price (Henry Hub),commodities,level,,usd,daily
+PCOPPUSDM,Copper price,commodities,level,,usd,monthly
+PWHEAMTUSDM,Wheat price,commodities,level,,usd,monthly

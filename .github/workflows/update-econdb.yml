@@ -1,0 +1,62 @@
+name: Update econdb
+
+on:
+  schedule:
+    # Daily 15:30 UTC = 10:30am ET / 8:30am MT (winter). After 8:30am and 10am ET releases (jobs, CPI, JOLTS, GDP).
+    - cron: "30 15 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["econdb/**", ".github/workflows/update-econdb.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: econdb
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get yesterday's database (if any)
+        run: |
+          if git fetch --depth 1 origin econdb-data 2>/dev/null; then
+            git show FETCH_HEAD:econdb.duckdb > prev.duckdb && echo "found previous db"
+          else
+            echo "no previous db (first run)"
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install duckdb pandas numpy requests
+
+      - name: Build econdb.duckdb
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python econdb/build_db.py --prev prev.duckdb --out econdb.duckdb
+
+      - name: Publish to econdb-data branch (single commit, overwritten daily)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir out && cp econdb.duckdb SIGNALS.md out/
+          python - <<'EOF'
+          import duckdb, json
+          c = duckdb.connect("econdb.duckdb", read_only=True)
+          rows = c.sql("select * from signals order by score desc").df()
+          rows.to_json("out/signals.json", orient="records", date_format="iso", indent=1)
+          c.sql("select * from latest").df().to_csv("out/latest.csv", index=False)
+          EOF
+          cd out
+          git init -q && git checkout -q -b econdb-data
+          git config user.name "better&bad econdb bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "econdb $(date -u +%F)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" econdb-data
