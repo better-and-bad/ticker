@@ -296,6 +296,8 @@
   svg.chart { width: 100%; height: auto; display: block; margin-top: 16px; overflow: visible; }
   svg.chart text { font-family: var(--sans); font-size: 12px; fill: var(--sub); }
   svg.chart .ends text { font-size: 14px; font-weight: 900; fill: var(--ink); }
+  svg.chart.narrow text { font-size: 21px; }
+  svg.chart.narrow .ends text { font-size: 24px; }
   .cfoot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 600 12.5px/1.5 var(--sans); color: var(--sub); margin-top: 10px; }
   .cfoot a { color: var(--sub); }
   .caveat { font: 400 14px/1.55 var(--serif); color: #4a4a4a; margin-top: 12px; }
@@ -399,6 +401,7 @@
       this.app = this.root.getElementById('app');
       this.render();
       this.refresh();
+      let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => this.drawChart(), 200); });
     }
 
     loadFonts() {
@@ -547,7 +550,8 @@
       const box = this.root.getElementById('svg'); if (!box || !c) return;
       const rows = c.rows, first = rows[0], last = rows[rows.length - 1];
       const fmt = (v) => (s.unit === '%' ? v.toFixed(1) + '%' : s.unit === ' yrs' ? v.toFixed(1) + ' yrs' : v.toFixed(1));
-      const W = 1000, H = 360, P = { l: 48, r: 92, t: 24, b: 36 };
+      const narrow = (box.clientWidth || 1000) < 620;
+      const W = narrow ? 600 : 1000, H = narrow ? 460 : 360, P = narrow ? { l: 64, r: 92, t: 30, b: 48 } : { l: 48, r: 92, t: 24, b: 36 };
       const xs = rows.map((r) => r[0]), ys = rows.map((r) => r[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs);
       let y0 = s.dir === 'up' ? Math.floor(Math.min(...ys) / 10) * 10 : 0, y1 = Math.ceil(Math.max(...ys) / 10) * 10;
@@ -559,8 +563,8 @@
       const span = y1 - y0, step = [5, 10, 20, 25, 50].find((st) => span / st <= 5) || 100;
       y0 = Math.floor(y0 / step) * step; y1 = Math.ceil(Math.max(...ys) / step) * step;
       const ticksY = []; for (let t = y0; t <= y1 + 1e-9; t += step) ticksY.push(t);
-      const ticksX = []; const dec = Math.ceil(x0 / 10) * 10; for (let x = dec; x <= x1; x += 10) ticksX.push(x);
-      const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.label)}: ${fmt(first[1])} in ${first[0]}, ${fmt(last[1])} in ${last[0]}">
+      const ticksX = []; const xs10 = narrow ? 20 : 10; const dec = Math.ceil(x0 / xs10) * xs10; for (let x = dec; x <= x1; x += xs10) ticksX.push(x);
+      const svg = `<svg class="chart${narrow ? ' narrow' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.label)}: ${fmt(first[1])} in ${first[0]}, ${fmt(last[1])} in ${last[0]}">
         ${ticksY.map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e8e0d0" stroke-width="1"/><text x="${P.l - 10}" y="${Y(t) + 4}" text-anchor="end">${Math.round(t)}${s.unit === '%' ? '%' : ''}</text>`).join('')}
         ${ticksX.map((t) => `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`).join('')}
         <path d="${area}" fill="rgba(16,185,129,.12)"/>
