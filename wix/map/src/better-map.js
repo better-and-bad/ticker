@@ -1,0 +1,698 @@
+/*
+ * better&bad — The Better Map
+ * A Wix custom element (<better-map>) that maps a better political economy:
+ *   1. Where we are   — live numbers from ticker.json (rebuilt every weekday by the GitHub Action in this repo)
+ *   2. How far we've come — live World Bank series, drawn as a chart
+ *   3. The roads to better — ten policy ideas, each tied to a live or sourced number
+ *   4. Your move — share, contact reps, subscribe
+ *
+ * Data refreshes on every page load. If a source is down, the last snapshot baked into this file is shown
+ * and labeled as such, so the page never goes blank.
+ *
+ * Velo hook: the Subscribe button dispatches a "bb-subscribe" event on the element.
+ * Page code opens the Newsletter lightbox:  $w('#betterMap').on('bb-subscribe', () => openLightbox('Newsletter'))
+ *
+ * Build: python3 wix/map/build.py  ->  wix/map/better-map.js (this file + inlined data snapshot)
+ */
+(() => {
+  const TICKER_URL = 'https://raw.githubusercontent.com/better-and-bad/ticker/main/ticker.json';
+  const WB = (ind) => `https://api.worldbank.org/v2/country/WLD/indicator/${ind}?format=json&per_page=200&date=1960:2035`;
+  const SITE = 'https://www.betterandbad.com';
+  const PAGE_URL = SITE + '/map';
+
+  const TICKER_SNAPSHOT = /*TICKER_SNAPSHOT*/ null;
+
+  // World Bank snapshots (pulled Dec 3, 2026). Used only if the live API call fails.
+  const unpack = (s) => s.split(',').map((p) => { const [y, v] = p.split('='); return [+y, +v]; });
+  const SERIES = {
+    poverty: {
+      ind: 'SI.POV.DDAY',
+      tab: 'Extreme poverty',
+      unit: '%',
+      dir: 'down',
+      label: 'Share of the world living on less than $3 a day',
+      note: "Survey-based estimates, adjusted for prices (2021 PPP). The $3 line is brutally low; most people above it are still poor by any rich-country standard.",
+      snap: unpack('1981=47.1,1984=45.5,1987=43.3,1990=43.4,1993=42.1,1996=38.1,1999=37.3,2002=33.7,2005=28.3,2008=24.1,2010=21,2012=17.8,2014=14.5,2016=12.6,2018=11.1,2020=11.4,2021=11.3,2022=10.9,2023=10.5,2024=10.1'),
+    },
+    child: {
+      ind: 'SH.DYN.MORT',
+      tab: 'Child deaths',
+      unit: ' per 1,000',
+      dir: 'down',
+      label: 'Children who die before age 5, per 1,000 born',
+      note: 'A global average. In the poorest countries the rate is still many times higher.',
+      snap: unpack('1990=93.5,1993=91.1,1996=86.4,1999=79.4,2002=71.3,2005=62.3,2008=54.7,2010=50.6,2012=46.7,2014=43.9,2016=41.7,2018=40,2020=39.2,2021=39.6,2022=40,2023=38.3,2024=37.4'),
+    },
+    life: {
+      ind: 'SP.DYN.LE00.IN',
+      tab: 'Life expectancy',
+      unit: ' yrs',
+      dir: 'up',
+      label: 'How long a baby born that year can expect to live (world)',
+      note: 'An average at birth. It hides big gaps between and within countries, and the COVID dip in 2020–21.',
+      snap: unpack('1960=50.9,1965=55.9,1970=57.9,1975=60.1,1980=62.2,1985=63.7,1990=65.1,1995=66.2,2000=67.7,2005=69.1,2010=70.7,2015=72,2019=72.9,2020=72.2,2021=71.2,2022=73,2023=73.3,2024=73.5'),
+    },
+  };
+
+  // How the 17 ticker numbers are grouped on the dashboard
+  const THEMES = [
+    { name: 'Jobs & pay', ids: ['unemployment', 'prime_age_epop', 'payrolls', 'participation', 'real_wages'] },
+    { name: 'Prices & money', ids: ['cpi', 'shelter', 'mortgage', 'fed_funds', 'm2', 'oil'] },
+    { name: 'Growth & mood', ids: ['real_gdp', 'sentiment'] },
+    { name: 'Life & the world', ids: ['extreme_poverty', 'child_mortality', 'us_life_expectancy', 'overdose_deaths'] },
+  ];
+
+  // ---------- The roads to better ----------
+  // live: ticker id whose number frames the problem. stat: a sourced, fixed number.
+  const REGIONS = [
+    { id: 'work', name: 'Work & income', blurb: 'Make it easy to work, worth it to earn more, and possible to learn.' },
+    { id: 'build', name: 'Homes & energy', blurb: 'Build the stuff a good life runs on.' },
+    { id: 'gov', name: 'Money & government', blurb: 'Keep the people with the printing press honest.' },
+    { id: 'life', name: 'Life & the world', blurb: 'Fewer early deaths. Less poverty. Everywhere.' },
+  ];
+
+  const ROADS = [
+    {
+      id: 'licensing', region: 'work', short: 'Let people work',
+      title: 'Let people work',
+      road: 'License what can kill you. Certify the rest. Honor licenses across state lines.',
+      live: 'participation',
+      stat: { big: '21.6%', text: 'of employed Americans hold a government license to do their job', src: 'BLS, 2024', url: 'https://www.bls.gov/cps/cpsaat49.htm' },
+      evidence: [
+        { t: 'About 1 in 5 workers needs the government’s permission to work. Many of those rules guard against real danger. Plenty guard incumbents from competition.', src: 'BLS CPS, 2024', url: 'https://www.bls.gov/cps/cpsaat49.htm' },
+        { t: 'The Institute for Justice grades every state on how hard it makes lower-income jobs to enter.', src: 'IJ, License to Work (2022)', url: 'https://ij.org/report/license-to-work-3/' },
+        { t: 'Arizona became the first state to recognize out-of-state licenses across the board in 2019. Many states have since followed.', src: 'Arizona HB 2569', url: 'https://www.azleg.gov/legtext/54leg/1R/laws/0055.htm' },
+      ],
+      tradeoff: 'Some licenses save lives: surgeons, electricians, pilots. The fight isn’t over them. It’s over hair braiders, florists and interior designers.',
+      move: { t: 'Look up your state’s grade, then email your state legislator about it.', label: 'See your state’s grade', url: 'https://ij.org/report/license-to-work-3/' },
+      post: { t: 'Income Policy #1: Occupational Licensing', url: SITE + '/post/occupational-licensing' },
+    },
+    {
+      id: 'cliffs', region: 'work', short: 'Make the next dollar count',
+      title: 'Make the next dollar worth earning',
+      road: 'Phase benefits out gradually, so a raise never leaves a family worse off.',
+      live: 'real_wages',
+      stat: { big: '$1 for $1', text: 'On a benefits “plateau,” each extra dollar earned costs a dollar in aid', src: 'Federal Reserve', url: 'https://fedcommunities.org/the-benefits-cliff-explained/' },
+      evidence: [
+        { t: 'The Atlanta Fed finds families earning up to about $60,000 a year can hit a benefits cliff when their income goes up.', src: 'Fed Communities, 2023', url: 'https://fedcommunities.org/the-benefits-cliff-explained/' },
+        { t: 'Most programs were each built for one purpose. Stacked together, they can tax a raise at 100% or more.', src: 'Atlanta Fed', url: 'https://www.atlantafed.org/what-we-study/workforce-development/advancing-careers-for-low-income-families/what-are-benefits-cliffs' },
+      ],
+      tradeoff: 'A gentler ramp costs more money and reaches more households. Someone pays for the slope.',
+      move: { t: 'See how a raise changes a family’s budget in the Atlanta Fed’s cliff tools, then share what you find.', label: 'Explore benefits cliffs', url: 'https://www.atlantafed.org/what-we-study/workforce-development/advancing-careers-for-low-income-families/what-are-benefits-cliffs' },
+      post: { t: 'Income Policy #2: Welfare Payments', url: SITE + '/post/welfare-payments' },
+    },
+    {
+      id: 'schools', region: 'work', short: 'Let the dollar follow the kid',
+      title: 'Let the dollar follow the kid',
+      road: 'Fund students, not buildings: charters, open enrollment and education savings accounts.',
+      stat: { big: '+16 days', text: 'more reading growth a year for the typical charter student vs. matched district peers', src: 'Stanford CREDO, 2023', url: 'https://ncss3.stanford.edu/executive-summary/' },
+      evidence: [
+        { t: 'Across 29 states, D.C. and New York City, charter students gained 16 extra days of learning in reading and 6 in math per year.', src: 'CREDO NCSS3, 2023', url: 'https://credo.stanford.edu/wp-content/uploads/2023/06/NCSS3-Press-Release-.pdf' },
+        { t: 'The gains were largest for Black and Hispanic students and students in poverty: the kids district schools serve worst.', src: 'CREDO NCSS3, 2023', url: 'https://ncss3.stanford.edu/executive-summary/' },
+      ],
+      tradeoff: 'Results swing widely by school and state. Bad charters exist and should close fast. Rural families may have few options to choose from.',
+      move: { t: 'Find out what choices your state already allows. Most parents don’t know.', label: 'Check your state', url: 'https://www.edchoice.org/' },
+      post: { t: 'Income Policy #3: School Choice', url: SITE + '/post/school-choice' },
+    },
+    {
+      id: 'housing', region: 'build', short: 'Legalize homes',
+      title: 'Legalize homes',
+      road: 'Let owners build apartments, duplexes and backyard units near jobs and transit. Drop parking mandates.',
+      live: 'shelter',
+      stat: { big: '+12% / +1%', text: 'Minneapolis grew its housing stock 12% from 2017–22 while rents rose 1%', src: 'Pew, 2024', url: 'https://www.pew.org/en/research-and-analysis/articles/2024/01/04/minneapolis-land-use-reforms-offer-a-blueprint-for-housing-affordability' },
+      evidence: [
+        { t: 'Minneapolis ended parking minimums and upzoned its transit corridors. Pew credits the building boom that followed for keeping rents nearly flat.', src: 'Pew, 2024', url: 'https://www.pew.org/en/research-and-analysis/articles/2024/01/04/minneapolis-land-use-reforms-offer-a-blueprint-for-housing-affordability' },
+        { t: 'The honest caveat: the Minneapolis Fed finds weak demand explains much of the flat rent, and new construction has since stalled.', src: 'Minneapolis Fed, 2026', url: 'https://www.minneapolisfed.org/article/2026/minneapolis-2040-plan-indicators-point-to-stable-rents-stalled-development' },
+      ],
+      tradeoff: 'Zoning reform is necessary, not sufficient. High rates and building costs can still freeze construction. Neighbors will see change.',
+      move: { t: 'Go to one city council or planning meeting this year and speak up for new homes.', label: 'Find your city’s calendar', url: 'https://www.usa.gov/local-governments' },
+    },
+    {
+      id: 'energy', region: 'build', short: 'Build energy abundance',
+      title: 'Build energy abundance',
+      road: 'Shorten permits and grid hookups for every kind of power: gas, nuclear, solar, wind and the lines that carry it.',
+      live: 'oil',
+      stat: { big: '61 months', text: 'median wait from grid-connection request to operation, for projects built in 2025', src: 'Berkeley Lab, 2026', url: 'https://emp.lbl.gov/queues' },
+      evidence: [
+        { t: 'Power projects now wait over five years to connect to the grid, up from under two years in the early 2000s.', src: 'Berkeley Lab, Queued Up', url: 'https://emp.lbl.gov/queues' },
+        { t: 'Most projects that ask to connect are never built. The line is the bottleneck, not the ideas.', src: 'Berkeley Lab, Queued Up', url: 'https://emp.lbl.gov/queues' },
+      ],
+      tradeoff: 'Environmental review exists for real reasons. Faster can’t mean careless, and land fights don’t disappear.',
+      move: { t: 'See the backlog in your region, then ask your utility commission what it’s doing about it.', label: 'See the grid backlog', url: 'https://emp.lbl.gov/queues' },
+      post: { t: 'The Ground Beneath US', url: SITE + '/post/the-question-beneath-energy-independence' },
+    },
+    {
+      id: 'money', region: 'gov', short: 'Separate money & state',
+      title: 'Separate money and state',
+      road: 'Money that holds its value. Rules over discretion, and no printing press for politicians’ promises.',
+      live: 'cpi',
+      stat: { big: '2%', text: 'The Fed’s own inflation target. Judge it by its own yardstick.', src: 'Federal Reserve', url: 'https://www.federalreserve.gov/faqs/economy_14400.htm' },
+      evidence: [
+        { t: 'Inflation is a tax nobody voted for, and it hits savers and wage earners before it hits asset owners.', src: 'Jack’s take', url: SITE + '/post/end-the-fed' },
+        { t: 'The money supply (M2) is one of the live numbers above. Watch it alongside prices.', src: 'Federal Reserve via FRED', url: 'https://fred.stlouisfed.org/series/M2SL' },
+      ],
+      tradeoff: 'Rigid rules can tie hands in a true panic like 2008 or 2020. Most economists want a central bank; the fight is over how much power it gets.',
+      move: { t: 'Read the Fed’s own statement on its goal. Then check the inflation number above against it.', label: 'Read the Fed’s goal', url: 'https://www.federalreserve.gov/faqs/economy_14400.htm' },
+      post: { t: 'We Started a Country Over a Tea Tax. This One’s Worse', url: SITE + '/post/end-the-fed' },
+    },
+    {
+      id: 'debt', region: 'gov', short: 'Stop the debt spiral',
+      title: 'Stop the debt spiral',
+      road: 'A fiscal rule that balances the budget before interest. Pay for what we promise.',
+      stat: { big: '+11%', text: 'rise in interest on the federal debt in fiscal 2026. Interest now costs more than defense.', src: 'CBO, 2026', url: 'https://www.cbo.gov/system/files/2026-10/61985-MBR.pdf' },
+      evidence: [
+        { t: 'Interest on the debt grew $115 billion in fiscal 2026, the fastest-growing line in the budget.', src: 'CBO Monthly Budget Review', url: 'https://www.cbo.gov/system/files/2026-10/61985-MBR.pdf' },
+        { t: 'CBO projects interest spending above defense spending in every year of its outlook.', src: 'CBO baseline, Feb 2026', url: 'https://www.cbo.gov/publication/61172' },
+      ],
+      tradeoff: 'Every fix cuts something people like or raises a tax someone pays. That’s why nobody does it.',
+      move: { t: 'Try balancing the budget yourself. It’s harder, and more clarifying, than any speech.', label: 'Try the Debt Fixer', url: 'https://www.crfb.org/debtfixer' },
+      post: { t: 'Debt. Death. Spiral.', url: SITE + '/post/debt-death-spiral' },
+    },
+    {
+      id: 'trusts', region: 'gov', short: 'No trading on secrets',
+      title: 'Politicians shouldn’t trade on what they know',
+      road: 'Members of Congress and senior officials hold blind trusts or index funds. Nothing else.',
+      stat: { big: '45 days', text: 'how long members of Congress get to disclose a stock trade', src: 'STOCK Act, 2012', url: 'https://www.congress.gov/bill/112th-congress/senate-bill/2038' },
+      evidence: [
+        { t: 'Lawmakers write the rules that move markets, sit in closed briefings, and may legally trade individual stocks, as long as they report it later.', src: 'STOCK Act, 2012', url: 'https://www.congress.gov/bill/112th-congress/senate-bill/2038' },
+      ],
+      tradeoff: 'Forced divestment is a real cost and may keep some people out of office. A narrow ban is easier to pass than a perfect one.',
+      move: { t: 'Ask your representative one question: will you back a stock-trading ban?', label: 'Find your representative', url: 'https://www.congress.gov/members/find-your-member' },
+      post: { t: 'Blind Trusts', url: SITE + '/post/a-blind-politician-is-a-moral-politician' },
+    },
+    {
+      id: 'growth', region: 'life', short: 'Grow out of poverty',
+      title: 'Grow the world out of poverty',
+      road: 'Open trade, secure property, cheap energy: the recipe behind the biggest drop in poverty in history.',
+      live: 'extreme_poverty',
+      stat: { big: '47% → 10%', text: 'share of humanity in extreme poverty, 1981 to 2024', src: 'World Bank', url: 'https://data.worldbank.org/indicator/SI.POV.DDAY' },
+      evidence: [
+        { t: 'Most of the drop came where economies opened up and grew: China, India, Vietnam, Indonesia. Aid helped at the margins. Growth did the heavy lifting.', src: 'World Bank PIP', url: 'https://pip.worldbank.org/' },
+        { t: 'The chart above updates live from the World Bank every time this page loads.', src: 'World Bank API', url: 'https://data.worldbank.org/indicator/SI.POV.DDAY' },
+      ],
+      tradeoff: 'Trade has losers at home too. The “China shock” hollowed out real towns. Help displaced workers directly instead of taxing everyone’s groceries.',
+      move: { t: 'Share the chart above with one person who thinks the world is getting worse.', label: 'Jump to the chart', url: '#chart' },
+      post: { t: 'Half the World Escaped Poverty. Our Language Never Caught Up.', url: SITE + '/post/there-re-levels-to-this' },
+    },
+    {
+      id: 'addiction', region: 'life', short: 'Treat addiction as illness',
+      title: 'Treat addiction like the disease it is',
+      road: 'Make naloxone and medications for opioid addiction easy to get: in clinics, ERs and jails.',
+      live: 'overdose_deaths',
+      stat: { big: 'Most', text: 'people with opioid use disorder in the US get no treatment at all', src: 'National Academies, 2019', url: 'https://www.nationalacademies.org/read/25310/chapter/2' },
+      evidence: [
+        { t: 'Methadone, buprenorphine and naltrexone are FDA-approved, effective, and save lives. Most people who need them never get them.', src: 'National Academies, 2019', url: 'https://www.nationalacademies.org/read/25310/chapter/2' },
+        { t: 'Naloxone (Narcan) has been sold over the counter since 2023. It reverses an opioid overdose.', src: 'FDA', url: 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-over-counter-naloxone-nasal-spray' },
+      ],
+      tradeoff: 'Medicine isn’t a cure-all. Recovery sticks when people also have housing, work and somebody who shows up.',
+      move: { t: 'Carry naloxone. It’s cheap, legal, and could save a stranger tonight.', label: 'Learn about naloxone', url: 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-over-counter-naloxone-nasal-spray' },
+      post: { t: 'The Dog of America', url: SITE + '/post/america-s-dog' },
+    },
+  ];
+
+  // ---------- helpers ----------
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } };
+  const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms));
+  const getJSON = (url, ms = 8000) => Promise.race([fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), timeout(ms)]);
+  const big = (d) => { const m = String(d).match(/^([-+$]?[\d.,]+[%kMBT]?)(.*)$/); return m && m[2].trim() ? `${esc(m[1])}<small>${esc(m[2])}</small>` : esc(d); };
+  const TAGWORD = { better: 'Getting better', bad: 'Still bad', neutral: 'Watching' };
+
+  const CSS = `
+  :host { display: block; width: 100%; --bg: #f5f0e8; --ink: #1a1a1a; --sub: #666666; --grid: #e8e0d0; --card: #fbf8f2;
+    --see: #10b981; --fix: #f97316; --book: #6366f1; --seeInk: #047857; --fixInk: #c2410c;
+    --serif: 'Lora', Georgia, 'Times New Roman', serif; --sans: 'Nunito', 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink); background: var(--bg); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 72px 0; border-top: 1px solid var(--grid); }
+  section:first-of-type { border-top: 0; }
+  .eyebrow { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--sub); display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spacing: -.01em; }
+  h1 { font-size: clamp(38px, 6vw, 68px); line-height: 1.05; }
+  h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.12; }
+  h3 { font-size: 22px; line-height: 1.25; }
+  .lede { font: 400 19px/1.6 var(--serif); color: #333; max-width: 680px; margin: 20px 0 0; }
+  .sub { color: var(--sub); font-size: 15px; line-height: 1.55; }
+  .hl-g { box-shadow: inset 0 -0.22em 0 rgba(16,185,129,.35); }
+  .hl-o { box-shadow: inset 0 -0.22em 0 rgba(249,115,22,.35); }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font: 800 15px/1 var(--sans); text-decoration: none; cursor: pointer; border: 2px solid var(--ink); background: var(--ink); color: var(--bg); transition: transform .15s ease, background .15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--book); outline-offset: 2px; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font: 700 13px/1.3 var(--sans); color: var(--sub); margin-top: 28px; }
+  .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--see); position: relative; flex: none; }
+  .pulse::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--see); opacity: .6; animation: ping 2s ease-out infinite; }
+  .pulse.off { background: #b8ad99; } .pulse.off::after { display: none; }
+  @keyframes ping { from { transform: scale(.6); opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
+
+  /* hero */
+  .hero { padding: 64px 0 72px; }
+  .pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 44px; }
+  .pair { background: var(--card); border: 1px solid var(--grid); border-radius: 16px; padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 6px; min-height: 172px; }
+  .pair .k { font: 800 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--sub); display: flex; align-items: center; gap: 8px; }
+  .pair .v { font: 900 44px/1 var(--sans); letter-spacing: -.02em; margin-top: 6px; }
+  .pair .v small, .card .num small, .fact .fv small { font-size: .5em; font-weight: 800; margin-left: .2em; letter-spacing: 0; }
+  .pair .l { font: 600 15px/1.4 var(--sans); }
+  .pair .still { margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--grid); font: 700 14px/1.4 var(--sans); display: flex; gap: 8px; align-items: baseline; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; font: 800 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 5px 9px 5px 7px; border-radius: 999px; background: #efe8db; color: var(--ink); white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; box-sizing: border-box; }
+  .dot.better { background: var(--see); }
+  .dot.bad { background: transparent; border: 2px solid var(--fix); }
+  .dot.neutral { background: #c9bfae; width: 7px; height: 7px; }
+
+  /* dashboard */
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--grid); background: transparent; font: 700 14px/1 var(--sans); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chip .n { font-weight: 800; opacity: .6; }
+  .theme { margin-top: 36px; }
+  .theme h3 { font: 800 13px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--grid); border-radius: 14px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .card[hidden] { display: none; }
+  .card .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card .lbl { font: 700 15px/1.3 var(--sans); margin-top: 6px; }
+  .card .num { font: 900 32px/1.05 var(--sans); letter-spacing: -.02em; margin-top: 4px; }
+  .card .chg { font: 700 14px/1.35 var(--sans); }
+  .card .chg .arw { font-weight: 900; }
+  .card .not { font: 400 13.5px/1.5 var(--serif); color: #4a4a4a; border-top: 1px dashed var(--grid); margin-top: 8px; padding-top: 10px; }
+  .card .not b { font-family: var(--sans); font-weight: 800; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); display: block; margin-bottom: 2px; }
+  .card .src { font: 600 12px/1.3 var(--sans); color: var(--sub); margin-top: auto; padding-top: 8px; }
+  .card .src a { color: var(--sub); }
+  .empty { padding: 24px; border: 1px dashed var(--grid); border-radius: 14px; color: var(--sub); }
+
+  /* chart */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+  .chartbox { margin-top: 20px; background: var(--card); border: 1px solid var(--grid); border-radius: 18px; padding: 24px 24px 18px; }
+  .finding { font: 400 clamp(22px, 2.6vw, 30px)/1.25 var(--serif); }
+  .finding strong { font-family: var(--sans); font-weight: 900; }
+  .ctitle { font: 700 14px/1.4 var(--sans); color: var(--sub); margin-top: 6px; }
+  svg.chart { width: 100%; height: auto; display: block; margin-top: 16px; overflow: visible; }
+  svg.chart text { font-family: var(--sans); font-size: 12px; fill: var(--sub); }
+  svg.chart .ends text { font-size: 14px; font-weight: 900; fill: var(--ink); }
+  .cfoot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 600 12.5px/1.5 var(--sans); color: var(--sub); margin-top: 10px; }
+  .cfoot a { color: var(--sub); }
+  .caveat { font: 400 14px/1.55 var(--serif); color: #4a4a4a; margin-top: 12px; }
+
+  /* the map */
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font: 700 13px/1.4 var(--sans); color: var(--sub); margin-top: 20px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .mapbox { margin-top: 36px; position: relative; }
+  .line { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: center; padding: 18px 0; }
+  .line + .line { border-top: 1px dashed var(--grid); }
+  .rname { font: 900 17px/1.2 var(--sans); }
+  .rblurb { font: 400 14px/1.45 var(--serif); color: var(--sub); margin-top: 4px; }
+  .track { position: relative; display: flex; align-items: center; gap: 0; min-height: 64px; }
+  .rail { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; background: var(--fix); border-radius: 6px; opacity: .9; }
+  .rail::after { content: ''; position: absolute; right: -2px; top: 50%; transform: translateY(-50%); border-left: 12px solid var(--fix); border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+  .start, .end { position: relative; z-index: 1; font: 800 11px/1.15 var(--sans); letter-spacing: .06em; text-transform: uppercase; background: var(--bg); padding: 6px 10px; border: 2px solid var(--ink); border-radius: 999px; white-space: nowrap; }
+  .end { background: var(--ink); color: var(--bg); margin-right: 14px; }
+  .stops { position: relative; z-index: 1; flex: 1; display: flex; justify-content: space-evenly; gap: 8px; padding: 0 10px; }
+  .stop { appearance: none; background: transparent; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 800 13px/1.2 var(--sans); color: var(--ink); max-width: 150px; text-align: center; }
+  .stop .o { width: 26px; height: 26px; border-radius: 50%; background: var(--bg); border: 5px solid var(--fix); transition: transform .15s ease, background .15s ease; }
+  .stop:hover .o { transform: scale(1.15); }
+  .stop[aria-expanded="true"] .o { background: var(--ink); border-color: var(--ink); transform: scale(1.2); }
+  .stop .nm { background: var(--bg); padding: 2px 6px; border-radius: 6px; }
+  .stop .lv { font: 700 11px/1 var(--sans); color: var(--sub); }
+
+  .detail { margin: 8px 0 24px; background: var(--card); border: 1px solid var(--grid); border-left: 6px solid var(--fix); border-radius: 18px; padding: 32px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; animation: rise .25s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .detail .rg { font: 800 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--fixInk); }
+  .detail h3 { font-size: clamp(26px, 3vw, 34px); margin-top: 10px; }
+  .detail .rd { font: 400 18px/1.55 var(--serif); margin-top: 12px; }
+  .block { margin-top: 22px; }
+  .block > b { display: block; font: 800 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--sub); margin-bottom: 10px; }
+  .ev { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .ev li { font: 400 15.5px/1.55 var(--serif); padding-left: 16px; position: relative; }
+  .ev li::before { content: ''; position: absolute; left: 0; top: .7em; width: 7px; height: 7px; border-radius: 50%; background: var(--fix); }
+  .ev .s { font: 700 12.5px/1 var(--sans); color: var(--sub); white-space: nowrap; }
+  .ev .s a { color: var(--sub); }
+  .trade { font: 400 15.5px/1.55 var(--serif); }
+  .facts { display: flex; flex-direction: column; gap: 14px; }
+  .fact { background: var(--bg); border: 1px solid var(--grid); border-radius: 14px; padding: 18px; }
+  .fact .fk { font: 800 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); display: flex; align-items: center; gap: 8px; }
+  .fact .fv { font: 900 34px/1.05 var(--sans); letter-spacing: -.02em; margin-top: 8px; }
+  .fact .ft { font: 600 14.5px/1.45 var(--sans); margin-top: 4px; }
+  .fact .fs { font: 600 12px/1.3 var(--sans); color: var(--sub); margin-top: 8px; }
+  .fact .fs a { color: var(--sub); }
+  .moveb { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 20px; }
+  .moveb .fk { color: #cfc6b6; }
+  .moveb p { font: 400 16px/1.5 var(--serif); margin: 8px 0 14px; }
+  .moveb a.go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--fix); color: var(--ink); font: 800 14px/1 var(--sans); text-decoration: none; }
+  .readon { display: inline-flex; gap: 8px; align-items: center; font: 800 15px/1.4 var(--sans); text-decoration: none; border-bottom: 2px solid var(--fix); padding-bottom: 2px; margin-top: 6px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; grid-column: 1 / -1; border-top: 1px dashed var(--grid); padding-top: 18px; }
+  .pager button { appearance: none; background: none; border: 0; cursor: pointer; font: 800 14px/1.3 var(--sans); color: var(--ink); min-height: 44px; padding: 0 4px; text-align: left; }
+  .pager button:last-child { text-align: right; }
+
+  /* your move */
+  .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+  .mv { background: var(--card); border: 1px solid var(--grid); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
+  .mv .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #efe8db; font-size: 20px; }
+  .mv h3 { font-size: 24px; }
+  .mv p { font: 400 15.5px/1.55 var(--serif); margin: 0; color: #333; }
+  .mv .btn { margin-top: auto; align-self: flex-start; }
+  .how { margin-top: 48px; font: 400 15px/1.6 var(--serif); color: var(--sub); max-width: 760px; }
+  .how a { color: var(--ink); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); font: 700 14px/1 var(--sans); padding: 14px 18px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+  .toast.on { opacity: 1; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .pairs, .moves { grid-template-columns: 1fr; }
+    .pair { min-height: 0; }
+    .line { grid-template-columns: 1fr; gap: 12px; }
+    .track { flex-direction: column; align-items: stretch; min-height: 0; padding-left: 22px; }
+    .rail { left: 9px; right: auto; top: 0; bottom: 0; width: 6px; height: auto; margin-top: 0; }
+    .rail::after { right: auto; left: 50%; top: auto; bottom: -4px; transform: translateX(-50%); border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 12px solid var(--fix); border-bottom: 0; }
+    .start, .end { align-self: flex-start; margin: 0 0 0 -22px; }
+    .end { margin-top: 4px; margin-bottom: 8px; }
+    .stops { flex-direction: column; align-items: stretch; padding: 10px 0; gap: 4px; }
+    .stop { flex-direction: row; max-width: none; text-align: left; gap: 14px; min-height: 48px; margin-left: -30px; }
+    .stop .o { flex: none; }
+    .stop .txt { display: flex; flex-direction: column; gap: 3px; }
+    .detail { grid-template-columns: 1fr; padding: 22px; gap: 8px; }
+    section { padding: 52px 0; }
+  }
+  @media (min-width: 901px) { .stop .txt { display: flex; flex-direction: column; align-items: center; gap: 4px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+  `;
+
+  class BetterMap extends HTMLElement {
+    constructor() {
+      super();
+      this.root = this.attachShadow({ mode: 'open' });
+      this.ticker = null; this.tickerLive = false;
+      this.filter = 'all'; this.series = 'poverty'; this.open = 'licensing'; this.wbCache = {};
+    }
+
+    connectedCallback() {
+      if (this._init) return; this._init = true;
+      this.loadFonts();
+      this.root.innerHTML = `<style>${CSS}</style><div id="app"></div><div class="toast" role="status" aria-live="polite"></div>`;
+      this.app = this.root.getElementById('app');
+      this.render();
+      this.refresh();
+    }
+
+    loadFonts() {
+      const id = 'bb-map-fonts';
+      if (document.getElementById(id)) return;
+      const l = document.createElement('link');
+      l.id = id; l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Nunito:wght@600;700;800;900&display=swap';
+      document.head.appendChild(l);
+    }
+
+    async refresh() {
+      try {
+        this.ticker = await getJSON(TICKER_URL);
+        this.tickerLive = true;
+      } catch (e) {
+        this.ticker = TICKER_SNAPSHOT; this.tickerLive = false;
+      }
+      this.render();
+      this.loadSeries(this.series);
+    }
+
+    async loadSeries(key) {
+      const s = SERIES[key];
+      if (!this.wbCache[key]) {
+        try {
+          const j = await getJSON(WB(s.ind));
+          const rows = (j[1] || []).filter((d) => d.value != null).map((d) => [+d.date, +d.value]).sort((a, b) => a[0] - b[0]);
+          if (rows.length < 5) throw new Error('short');
+          this.wbCache[key] = { rows, live: true, updated: j[0] && j[0].lastupdated };
+        } catch (e) {
+          this.wbCache[key] = { rows: s.snap, live: false };
+        }
+      }
+      if (this.series === key) this.drawChart();
+    }
+
+    ind(id) { return this.ticker && (this.ticker.indicators || []).find((d) => d.id === id); }
+
+    toast(msg) {
+      const t = this.root.querySelector('.toast'); t.textContent = msg; t.classList.add('on');
+      clearTimeout(this._t); this._t = setTimeout(() => t.classList.remove('on'), 2200);
+    }
+
+    // ---------- render ----------
+    render() {
+      const T = this.ticker;
+      const asOf = T ? fmtDate(T.generated_at) : '';
+      this.app.innerHTML = `
+        ${this.hero(asOf)}
+        ${this.dashboard(asOf)}
+        ${this.chartSection()}
+        ${this.mapSection()}
+        ${this.moveSection()}`;
+      this.bind();
+      if (this.wbCache[this.series]) this.drawChart();
+      if (this.open) this.showRoad(this.open, false);
+    }
+
+    hero(asOf) {
+      const pov = this.ind('extreme_poverty'), kid = this.ind('child_mortality'), jobs = this.ind('payrolls');
+      const card = (d, key, still) => d ? `
+        <div class="pair">
+          <div class="k"><span class="dot ${esc(d.tag)}"></span>${esc(key)}</div>
+          <div class="v">${big(d.display)}</div>
+          <div class="l">${esc(d.label)}: ${esc(d.change_display)} ${esc(d.change_label)}</div>
+          <div class="still"><span class="dot bad"></span><span>${still}</span></div>
+        </div>` : `<div class="pair"><div class="k">Loading live data…</div></div>`;
+      const povStill = pov ? (pov.secondary ? `${esc(pov.secondary)} live on under $3 a day.` : 'Hundreds of millions still live on under $3 a day.') : '';
+      return `
+      <section class="hero" aria-labelledby="bb-h1"><div class="wrap">
+        <p class="eyebrow"><i style="background:var(--book)"></i>The better map</p>
+        <h1 id="bb-h1">Our world is <span class="hl-g">better</span>.<br>And still <span class="hl-o">bad</span>.</h1>
+        <p class="lede">Here’s the map: where we actually are, how far we’ve come, and ten roads to somewhere better. Live numbers, real evidence, and the honest trade-offs.</p>
+        <div class="pairs">
+          ${card(pov, 'Poverty', povStill)}
+          ${card(kid, 'Child survival', 'Millions of kids still die before 5, mostly from things we know how to prevent.')}
+          ${card(jobs, 'Work', this.ind('real_wages') ? `But real pay: ${esc(this.ind('real_wages').change_display)} ${esc(this.ind('real_wages').change_label)}.` : 'But pay hasn’t kept up for everyone.')}
+        </div>
+        <p class="live"><span class="pulse ${this.tickerLive ? '' : 'off'}"></span>${this.ticker ? (this.tickerLive ? `Live. Numbers refreshed ${esc(asOf)} from BLS, BEA, the Fed, CDC and the World Bank.` : `Showing the last saved numbers (${esc(asOf)}). Live data didn’t load.`) : 'Loading live numbers…'}</p>
+        <div class="btns">
+          <a class="btn" href="#roads" data-jump="roads">Explore the roads to better</a>
+          <a class="btn ghost" href="#now" data-jump="now">See where we are</a>
+        </div>
+      </div></section>`;
+    }
+
+    dashboard(asOf) {
+      const items = (this.ticker && this.ticker.indicators) || [];
+      const counts = { all: items.length, better: 0, bad: 0, neutral: 0 };
+      items.forEach((d) => { counts[d.tag] = (counts[d.tag] || 0) + 1; });
+      const chip = (k, label, dot) => `<button class="chip" data-filter="${k}" aria-pressed="${this.filter === k}">${dot ? `<span class="dot ${k}"></span>` : ''}${label} <span class="n">${counts[k] || 0}</span></button>`;
+      const cardFor = (d) => {
+        const arw = d.change > 0 ? '▲' : d.change < 0 ? '▼' : '■';
+        const hide = this.filter !== 'all' && d.tag !== this.filter;
+        return `<article class="card" ${hide ? 'hidden' : ''}>
+          <div class="top"><span class="tag"><span class="dot ${esc(d.tag)}"></span>${TAGWORD[d.tag] || ''}</span></div><div class="lbl">${esc(d.label)}</div>
+          <div class="num">${big(d.display)}</div>
+          <div class="chg"><span class="arw" aria-hidden="true">${arw}</span> ${esc(d.change_display)} <span style="color:var(--sub);font-weight:600">${esc(d.change_label)}</span></div>
+          ${d.secondary ? `<div class="chg">${esc(d.secondary)}</div>` : ''}
+          <div class="not"><b>What this doesn’t show</b>${esc(d.note)}</div>
+          <div class="src">${esc(d.as_of_label)} · <a href="${esc(d.source_url)}" target="_blank" rel="noopener">${esc(d.source)}</a>${d.status && d.status !== 'ok' ? ` · ${esc(d.status)}` : ''}</div>
+        </article>`;
+      };
+      const themes = THEMES.map((th) => {
+        const rows = th.ids.map((id) => items.find((d) => d.id === id)).filter(Boolean);
+        const vis = rows.filter((d) => this.filter === 'all' || d.tag === this.filter);
+        return rows.length ? `<div class="theme" ${vis.length ? '' : 'hidden'}><h3>${th.name}</h3><div class="grid">${rows.map(cardFor).join('')}</div></div>` : '';
+      }).join('');
+      return `
+      <section id="now" aria-labelledby="bb-now"><div class="wrap">
+        <p class="eyebrow"><i style="background:var(--see)"></i>See it · Where we are</p>
+        <div class="head">
+          <div>
+            <h2 id="bb-now">Where we are, today</h2>
+            <p class="sub" style="margin-top:10px;max-width:620px">${items.length || 'Seventeen'} numbers that tell you how ordinary life is going. They update on their own every weekday${asOf ? `, most recently ${esc(asOf)}` : ''}. Every one comes with what it doesn’t show.</p>
+          </div>
+          <div class="chips" role="group" aria-label="Filter numbers">
+            ${chip('all', 'All')}${chip('better', 'Getting better', true)}${chip('bad', 'Still bad', true)}${chip('neutral', 'Watching', true)}
+          </div>
+        </div>
+        ${items.length ? themes : `<div class="empty" style="margin-top:28px">The live numbers didn’t load. Try refreshing, or see them on <a href="https://github.com/better-and-bad/ticker" target="_blank" rel="noopener">GitHub</a>.</div>`}
+      </div></section>`;
+    }
+
+    chartSection() {
+      const tabs = Object.entries(SERIES).map(([k, s]) => `<button class="chip" data-series="${k}" aria-pressed="${this.series === k}">${s.tab}</button>`).join('');
+      return `
+      <section id="chart" aria-labelledby="bb-chart"><div class="wrap">
+        <p class="eyebrow"><i style="background:var(--see)"></i>See it · How far we’ve come</p>
+        <h2 id="bb-chart">The best news you never hear</h2>
+        <p class="lede" style="margin-top:14px">Zoom out and the world looks nothing like the headlines. Pulled live from the World Bank every time this page loads.</p>
+        <div class="tabs" role="group" aria-label="Choose a chart">${tabs}</div>
+        <figure class="chartbox" style="margin-left:0;margin-right:0">
+          <div class="finding" id="finding">Loading the World Bank’s latest…</div>
+          <div class="ctitle" id="ctitle"></div>
+          <div id="svg"></div>
+          <figcaption class="cfoot"><span id="csrc"></span><span>betterandbad.com</span></figcaption>
+          <p class="caveat" id="caveat"></p>
+        </figure>
+      </div></section>`;
+    }
+
+    drawChart() {
+      const s = SERIES[this.series], c = this.wbCache[this.series];
+      const box = this.root.getElementById('svg'); if (!box || !c) return;
+      const rows = c.rows, first = rows[0], last = rows[rows.length - 1];
+      const fmt = (v) => (s.unit === '%' ? v.toFixed(1) + '%' : s.unit === ' yrs' ? v.toFixed(1) + ' yrs' : v.toFixed(1));
+      const W = 1000, H = 360, P = { l: 48, r: 92, t: 24, b: 36 };
+      const xs = rows.map((r) => r[0]), ys = rows.map((r) => r[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs);
+      let y0 = s.dir === 'up' ? Math.floor(Math.min(...ys) / 10) * 10 : 0, y1 = Math.ceil(Math.max(...ys) / 10) * 10;
+      if (y1 === y0) y1 = y0 + 10;
+      const X = (x) => P.l + ((x - x0) / (x1 - x0)) * (W - P.l - P.r);
+      const Y = (y) => H - P.b - ((y - y0) / (y1 - y0)) * (H - P.t - P.b);
+      const path = rows.map((r, i) => `${i ? 'L' : 'M'}${X(r[0]).toFixed(1)},${Y(r[1]).toFixed(1)}`).join('');
+      const area = `${path}L${X(last[0]).toFixed(1)},${Y(y0)}L${X(first[0]).toFixed(1)},${Y(y0)}Z`;
+      const span = y1 - y0, step = [5, 10, 20, 25, 50].find((st) => span / st <= 5) || 100;
+      y0 = Math.floor(y0 / step) * step; y1 = Math.ceil(Math.max(...ys) / step) * step;
+      const ticksY = []; for (let t = y0; t <= y1 + 1e-9; t += step) ticksY.push(t);
+      const ticksX = []; const dec = Math.ceil(x0 / 10) * 10; for (let x = dec; x <= x1; x += 10) ticksX.push(x);
+      const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.label)}: ${fmt(first[1])} in ${first[0]}, ${fmt(last[1])} in ${last[0]}">
+        ${ticksY.map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e8e0d0" stroke-width="1"/><text x="${P.l - 10}" y="${Y(t) + 4}" text-anchor="end">${Math.round(t)}${s.unit === '%' ? '%' : ''}</text>`).join('')}
+        ${ticksX.map((t) => `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`).join('')}
+        <path d="${area}" fill="rgba(16,185,129,.12)"/>
+        <path d="${path}" fill="none" stroke="#10b981" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+        <g class="ends">
+          <circle cx="${X(first[0])}" cy="${Y(first[1])}" r="6" fill="#f5f0e8" stroke="#1a1a1a" stroke-width="2.5"/>
+          <text x="${X(first[0]) + 12}" y="${Y(first[1]) - 12}">${fmt(first[1])}</text>
+          <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="7" fill="#10b981" stroke="#1a1a1a" stroke-width="2.5"/>
+          <text x="${X(last[0]) + 12}" y="${Y(last[1]) + 5}">${fmt(last[1])}</text>
+        </g>
+      </svg>`;
+      box.innerHTML = svg;
+      const verb = s.dir === 'down' ? (last[1] < first[1] ? 'fell' : 'rose') : (last[1] > first[1] ? 'rose' : 'fell');
+      const ratio = s.dir === 'down' ? first[1] / last[1] : null;
+      const extra = this.series === 'poverty' && ratio > 1.5 ? ` That’s roughly ${Math.round(ratio * 10) / 10}× less, while the world added billions of people.`
+        : this.series === 'child' && ratio > 1.5 ? ` More than half of those deaths are gone.`
+        : this.series === 'life' ? ` That’s ${Math.round(last[1] - first[1])} extra years of life for the average person.` : '';
+      this.root.getElementById('finding').innerHTML = `${esc(s.tab)} ${verb} from <strong>${fmt(first[1])}</strong> in ${first[0]} to <strong>${fmt(last[1])}</strong> in ${last[0]}.${esc(extra)}`;
+      this.root.getElementById('ctitle').textContent = s.label;
+      this.root.getElementById('csrc').innerHTML = `Source: <a href="https://data.worldbank.org/indicator/${s.ind}" target="_blank" rel="noopener">World Bank, ${s.ind}</a> · ${c.live ? `live${c.updated ? `, updated by the World Bank ${esc(fmtDate(c.updated))}` : ''}` : 'saved copy (live data didn’t load)'}`;
+      this.root.getElementById('caveat').innerHTML = `<b style="font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)">What this doesn’t show · </b>${esc(s.note)}`;
+    }
+
+    mapSection() {
+      const lines = REGIONS.map((rg) => {
+        const roads = ROADS.filter((r) => r.region === rg.id);
+        return `<div class="line">
+          <div><div class="rname">${rg.name}</div><div class="rblurb">${rg.blurb}</div></div>
+          <div class="track">
+            <span class="rail" aria-hidden="true"></span>
+            <span class="start">Today</span>
+            <div class="stops">${roads.map((r) => {
+              const lv = r.live && this.ind(r.live);
+              return `<button class="stop" data-road="${r.id}" aria-expanded="${this.open === r.id}" aria-controls="bb-detail"><span class="o" aria-hidden="true"></span><span class="txt"><span class="nm">${esc(r.short)}</span>${lv ? `<span class="lv">${esc(lv.label)}: ${esc(lv.display)}</span>` : `<span class="lv">${esc(r.stat.big)}</span>`}</span></button>`;
+            }).join('')}</div>
+            <span class="end">Better</span>
+          </div>
+        </div>`;
+      }).join('');
+      return `
+      <section id="roads" aria-labelledby="bb-roads"><div class="wrap">
+        <p class="eyebrow"><i style="background:var(--fix)"></i>Fix it · The roads to better</p>
+        <h2 id="bb-roads">Ten roads from today to better</h2>
+        <p class="lede" style="margin-top:14px">Each stop is one idea. Tap it for the problem, the evidence, the honest trade-off, and one thing you can do this week.</p>
+        <div class="legend"><span><span class="dot bad"></span>a road (policy idea)</span><span><span class="dot better"></span>numbers marked live update on their own</span></div>
+        <div class="mapbox">${lines}</div>
+        <div id="bb-detail" aria-live="polite"></div>
+      </div></section>`;
+    }
+
+    showRoad(id, scroll = true) {
+      const i = ROADS.findIndex((r) => r.id === id); if (i < 0) return;
+      const r = ROADS[i], rg = REGIONS.find((x) => x.id === r.region);
+      this.open = id;
+      this.root.querySelectorAll('.stop').forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.road === id)));
+      const lv = r.live && this.ind(r.live);
+      const prev = ROADS[(i - 1 + ROADS.length) % ROADS.length], next = ROADS[(i + 1) % ROADS.length];
+      const box = this.root.getElementById('bb-detail');
+      const line = this.root.querySelector(`.stop[data-road="${id}"]`);
+      if (line) line.closest('.line').after(box);
+      box.innerHTML = `<article class="detail" tabindex="-1">
+        <div>
+          <div class="rg">${esc(rg.name)} · Road ${i + 1} of ${ROADS.length}</div>
+          <h3>${esc(r.title)}</h3>
+          <p class="rd">${esc(r.road)}</p>
+          <div class="block"><b>What the evidence says</b><ul class="ev">${r.evidence.map((e) => `<li>${esc(e.t)} <span class="s">— <a href="${esc(e.url)}" ${e.url.startsWith('#') ? '' : 'target="_blank" rel="noopener"'}>${esc(e.src)}</a></span></li>`).join('')}</ul></div>
+          <div class="block"><b>The honest trade-off</b><p class="trade">${esc(r.tradeoff)}</p></div>
+          ${r.post ? `<div class="block"><b>Jack’s full take</b><a class="readon" href="${esc(r.post.url)}" target="_top">${esc(r.post.t)} →</a></div>` : ''}
+        </div>
+        <div class="facts">
+          ${lv ? `<div class="fact"><div class="fk"><span class="pulse ${this.tickerLive ? '' : 'off'}"></span>Live · ${esc(lv.as_of_label)}</div><div class="fv">${big(lv.display)}</div><div class="ft">${esc(lv.label)}: ${esc(lv.change_display)} ${esc(lv.change_label)}${lv.secondary ? `. ${esc(lv.secondary)}` : ''}</div><div class="fs"><a href="${esc(lv.source_url)}" target="_blank" rel="noopener">${esc(lv.source)}</a></div></div>` : ''}
+          <div class="fact"><div class="fk"><span class="dot bad"></span>The problem in one number</div><div class="fv">${esc(r.stat.big)}</div><div class="ft">${esc(r.stat.text)}</div><div class="fs"><a href="${esc(r.stat.url)}" target="_blank" rel="noopener">${esc(r.stat.src)}</a></div></div>
+          <div class="fact moveb"><div class="fk">Your move</div><p>${esc(r.move.t)}</p><a class="go" href="${esc(r.move.url)}" ${r.move.url.startsWith('#') ? 'data-jump="chart"' : 'target="_blank" rel="noopener"'}>${esc(r.move.label)} →</a></div>
+        </div>
+        <nav class="pager" aria-label="More roads"><button data-road="${prev.id}">← ${esc(prev.short)}</button><button data-road="${next.id}">${esc(next.short)} →</button></nav>
+      </article>`;
+      box.querySelectorAll('[data-road]').forEach((b) => b.addEventListener('click', () => this.showRoad(b.dataset.road)));
+      box.querySelectorAll('[data-jump]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); this.jump(a.dataset.jump); }));
+      if (scroll) { const el = box.firstElementChild; el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); el.focus({ preventScroll: true }); }
+    }
+
+    moveSection() {
+      return `
+      <section id="move" aria-labelledby="bb-move"><div class="wrap">
+        <p class="eyebrow"><i style="background:var(--fix)"></i>Your move</p>
+        <h2 id="bb-move">Better doesn’t happen by itself</h2>
+        <p class="lede" style="margin-top:14px">Every line on this map got better because somebody pushed. Three ways to push.</p>
+        <div class="moves">
+          <div class="mv"><div class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></div><h3>Share the map</h3><p>Send it to the friend who thinks everything is getting worse, and the one who thinks nothing needs fixing.</p><button class="btn" data-act="share">Share this page</button></div>
+          <div class="mv"><div class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Talk to your reps</h3><p>Pick one road. Email your representative and ask where they stand. Short, specific and polite gets read.</p><a class="btn" href="https://www.congress.gov/members/find-your-member" target="_blank" rel="noopener">Find your reps</a></div>
+          <div class="mv"><div class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>Stay empirical</h3><p>One topic a week: the chart, the story, and the fix. Free, in your inbox.</p><button class="btn" data-act="subscribe">Subscribe</button></div>
+        </div>
+        <p class="how">How this works: the live numbers come from <a href="https://github.com/better-and-bad/ticker" target="_blank" rel="noopener">an open-source pipeline</a> that pulls BLS, BEA, Federal Reserve, Freddie Mac, EIA, University of Michigan, CDC and World Bank data every weekday, sanity-checks it, and publishes it. The charts load straight from the World Bank. Spot an error? Tell me on <a href="https://www.instagram.com/better_and_bad/" target="_blank" rel="noopener">Instagram</a> and I’ll fix it.</p>
+      </div></section>`;
+    }
+
+    jump(id) { const el = this.root.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+    bind() {
+      const $$ = (s) => this.root.querySelectorAll(s);
+      $$('[data-jump]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); this.jump(a.dataset.jump); }));
+      $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+        this.filter = b.dataset.filter;
+        $$('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        $$('.theme').forEach((th) => {
+          let any = false;
+          th.querySelectorAll('.card').forEach((c) => {
+            const tag = c.querySelector('.tag .dot').classList[1];
+            const show = this.filter === 'all' || tag === this.filter; c.hidden = !show; any = any || show;
+          });
+          th.hidden = !any;
+        });
+      }));
+      $$('[data-series]').forEach((b) => b.addEventListener('click', () => {
+        this.series = b.dataset.series;
+        $$('[data-series]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        if (this.wbCache[this.series]) this.drawChart(); else { this.root.getElementById('finding').textContent = 'Loading…'; this.loadSeries(this.series); }
+      }));
+      $$('.stop').forEach((b) => b.addEventListener('click', () => {
+        if (this.open === b.dataset.road) { this.open = null; b.setAttribute('aria-expanded', 'false'); this.root.getElementById('bb-detail').innerHTML = ''; }
+        else this.showRoad(b.dataset.road);
+      }));
+      $$('[data-act="share"]').forEach((b) => b.addEventListener('click', async () => {
+        const data = { title: 'The Better Map — better&bad', text: 'Our world is better. And still bad. Here’s the map to better:', url: PAGE_URL };
+        try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
+        try { await navigator.clipboard.writeText(PAGE_URL); this.toast('Link copied'); } catch (e) { this.toast(PAGE_URL); }
+      }));
+      $$('[data-act="subscribe"]').forEach((b) => b.addEventListener('click', () => {
+        const ev = new CustomEvent('bb-subscribe', { bubbles: true, composed: true, cancelable: true });
+        this.dispatchEvent(ev);
+        if (!this.hasAttribute('data-subscribe-wired')) window.open(SITE + '/#subscribe', '_top');
+      }));
+    }
+  }
+
+  if (!customElements.get('better-map')) customElements.define('better-map', BetterMap);
+})();
