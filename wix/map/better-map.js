@@ -111,7 +111,7 @@
         { t: 'The gains were largest for Black and Hispanic students and students in poverty: the kids district schools serve worst.', src: 'CREDO NCSS3, 2023', url: 'https://ncss3.stanford.edu/executive-summary/' },
       ],
       tradeoff: 'Results swing widely by school and state. Bad charters exist and should close fast. Rural families may have few options to choose from.',
-      move: { t: 'Find out what choices your state already allows. Most parents don\u2019t know.', label: 'Check your state', url: 'https://www.edchoice.org/' },
+      move: { t: 'Find out what choices your state already allows. Most parents don\u2019t know.', label: 'Check your state', url: 'https://www.edchoice.org/all-programs/' },
       post: { t: 'Income Policy #3: School Choice', url: SITE + '/post/school-choice' },
     },
     {
@@ -187,7 +187,8 @@
       live: 'extreme_poverty',
       stat: { big: '47% \u2192 10%', text: 'share of humanity in extreme poverty, 1981 to 2024', src: 'World Bank', url: 'https://data.worldbank.org/indicator/SI.POV.DDAY' },
       evidence: [
-        { t: 'Most of the drop came where economies opened up and grew: China, India, Vietnam, Indonesia. Aid helped at the margins. Growth did the heavy lifting.', src: 'World Bank PIP', url: 'https://pip.worldbank.org/' },
+        { t: 'Most of the drop came in countries whose economies opened up and grew fast, led by China, India, Vietnam and Indonesia.', src: 'World Bank PIP', url: 'https://pip.worldbank.org/' },
+        { t: 'Aid helps at the margins. Growth does the heavy lifting.', src: 'Jack\u2019s take', url: SITE + '/post/there-re-levels-to-this' },
         { t: 'The chart above updates live from the World Bank every time this page loads.', src: 'World Bank API', url: 'https://data.worldbank.org/indicator/SI.POV.DDAY' },
       ],
       tradeoff: 'Trade has losers at home too. The \u201cChina shock\u201d hollowed out real towns. Help displaced workers directly instead of taxing everyone\u2019s groceries.',
