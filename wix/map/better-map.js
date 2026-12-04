@@ -321,6 +321,7 @@
   .stop .lv { font: 700 11px/1 var(--sans); color: var(--sub); }
 
   .detail { margin: 8px 0 24px; background: var(--card); border: 1px solid var(--grid); border-left: 6px solid var(--fix); border-radius: 18px; padding: 32px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; animation: rise .25s ease; }
+  .detail:focus { outline: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .detail .rg { font: 800 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--fixInk); }
   .detail h3 { font-size: clamp(26px, 3vw, 34px); margin-top: 10px; }
