@@ -18,7 +18,7 @@
   const TICKER_URL = 'https://raw.githubusercontent.com/better-and-bad/ticker/main/ticker.json';
   const WB = (ind) => `https://api.worldbank.org/v2/country/WLD/indicator/${ind}?format=json&per_page=200&date=1960:2035`;
   const SITE = 'https://www.betterandbad.com';
-  const PAGE_URL = SITE + '/map';
+  const PAGE_URL = SITE + '/';
 
   const TICKER_SNAPSHOT = /*TICKER_SNAPSHOT*/ null;
 
@@ -88,9 +88,9 @@
       post: { t: 'Income Policy #1: Occupational Licensing', url: SITE + '/post/occupational-licensing' },
     },
     {
-      id: 'cliffs', region: 'work', short: 'Make the next dollar count',
-      title: 'Make the next dollar worth earning',
-      road: 'Phase benefits out gradually, so a raise never leaves a family worse off.',
+      id: 'cliffs', region: 'work', short: 'Welfare as a path to work',
+      title: 'Make welfare a path back to work',
+      road: 'Aim aid at low-income families who are looking for work or getting trained, and phase it out slowly so a raise never leaves a family worse off.',
       live: 'real_wages',
       stat: { big: '$1 for $1', text: 'On a benefits “plateau,” each extra dollar earned costs a dollar in aid', src: 'Federal Reserve', url: 'https://fedcommunities.org/the-benefits-cliff-explained/' },
       evidence: [
@@ -391,7 +391,8 @@
       super();
       this.root = this.attachShadow({ mode: 'open' });
       this.ticker = null; this.tickerLive = false;
-      this.filter = 'all'; this.series = 'poverty'; this.open = 'licensing'; this.wbCache = {};
+      this.filter = 'all'; this.series = 'poverty'; this.open = 'licensing';
+      try { const q = new URLSearchParams(location.search).get('road'); if (q) { this.open = q; this.deepLink = true; } } catch (e) {} this.wbCache = {};
     }
 
     connectedCallback() {
@@ -422,6 +423,7 @@
       }
       this.render();
       this.loadSeries(this.series);
+      if (this.deepLink) { this.deepLink = false; setTimeout(() => { const d = this.root.getElementById('bb-detail'); if (d && d.firstElementChild) d.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
     }
 
     async loadSeries(key) {
