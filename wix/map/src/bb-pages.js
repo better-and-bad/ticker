@@ -72,11 +72,13 @@
     return `https://static.wixstatic.com/media/${id}/v1/fill/w_${w},h_${h},al_c,q_80,enc_auto/${id}`;
   };
   const fmtMonth = (d) => { try { return new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return ''; } };
+  const CURATED = {}; // short, hand-edited excerpts from the snapshot win over Wix's long auto-excerpts
   const normPost = (p) => ({
-    slug: p.slug, title: p.title, excerpt: (p.excerpt || '').trim(), img: p.img || p.coverImage || '',
+    slug: p.slug, title: p.title, excerpt: CURATED[p.slug] || (p.excerpt || '').trim(), img: p.img || p.coverImage || '',
     cats: (p.cats || p.categories || []).map((c) => CAT[c] || c), date: p.date || p.publishedDate || '', min: p.min || p.timeToRead || p.minutesToRead,
     url: `${SITE}/post/${p.slug}`,
   });
+  SNAPSHOT.forEach((p) => { CURATED[p.slug] = p.excerpt; });
   const short = (s, n = 160) => (s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s);
 
   const CSS = `
