@@ -77,6 +77,7 @@
       title: 'Let people work',
       road: 'License what can kill you. Certify the rest. Honor licenses across state lines.',
       live: 'participation',
+      context: 'Not a measure of licensing itself: the share of adults working or looking for work, which licensing rules can hold down.',
       stat: { big: '21.6%', text: 'of employed Americans hold a government license to do their job', src: 'BLS, 2024', url: 'https://www.bls.gov/cps/cpsaat49.htm' },
       evidence: [
         { t: 'About 1 in 5 workers needs the government\u2019s permission to work. Many of those rules guard against real danger. Plenty guard incumbents from competition.', src: 'BLS CPS, 2024', url: 'https://www.bls.gov/cps/cpsaat49.htm' },
@@ -92,6 +93,7 @@
       title: 'Make welfare a path back to work',
       road: 'Aim aid at low-income families who are looking for work or getting trained, and phase it out slowly so a raise never leaves a family worse off.',
       live: 'real_wages',
+      context: 'Not a measure of benefit cliffs: what a typical full-time paycheck buys. Cliffs decide how much of a raise a family gets to keep.',
       stat: { big: '$1 for $1', text: 'On a benefits \u201cplateau,\u201d each extra dollar earned costs a dollar in aid', src: 'Federal Reserve', url: 'https://fedcommunities.org/the-benefits-cliff-explained/' },
       evidence: [
         { t: 'The Atlanta Fed finds families earning up to about $60,000 a year can hit a benefits cliff when their income goes up.', src: 'Fed Communities, 2023', url: 'https://fedcommunities.org/the-benefits-cliff-explained/' },
@@ -131,7 +133,7 @@
       id: 'energy', region: 'build', short: 'Build energy abundance',
       title: 'Build energy abundance',
       road: 'Shorten permits and grid hookups for every kind of power: gas, nuclear, solar, wind and the lines that carry it.',
-      live: 'oil',
+      live: 'electricity',
       stat: { big: '61 months', text: 'median wait from grid-connection request to operation, for projects built in 2025', src: 'Berkeley Lab, 2026', url: 'https://emp.lbl.gov/queues' },
       evidence: [
         { t: 'Power projects now wait over five years to connect to the grid, up from under two years in the early 2000s.', src: 'Berkeley Lab, Queued Up', url: 'https://emp.lbl.gov/queues' },
@@ -159,6 +161,7 @@
       id: 'debt', region: 'gov', short: 'Stop the debt spiral',
       title: 'Stop the debt spiral',
       road: 'A fiscal rule that balances the budget before interest. Pay for what we promise.',
+      live: 'fed_interest',
       stat: { big: '+11%', text: 'rise in interest on the federal debt in fiscal 2026. Interest now costs more than defense.', src: 'CBO, 2026', url: 'https://www.cbo.gov/system/files/2026-10/61985-MBR.pdf' },
       evidence: [
         { t: 'Interest on the debt grew $115 billion in fiscal 2026, the fastest-growing line in the budget.', src: 'CBO Monthly Budget Review', url: 'https://www.cbo.gov/system/files/2026-10/61985-MBR.pdf' },
@@ -216,7 +219,18 @@
   const fmtDate = (iso) => { try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } };
   const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms));
   const getJSON = (url, ms = 8000) => Promise.race([fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }), timeout(ms)]);
-  const big = (d) => { const m = String(d).match(/^([-+$]?[\d.,]+[%kMBT]?)(.*)$/); return m && m[2].trim() ? `${esc(m[1])}<small>${esc(m[2])}</small>` : esc(d); };
+  const big = (d) => {
+    const r = String(d).match(/^([-+$]?[\d.,]+)\s*[-\u2013]\s*([\d.,]+)(.*)$/);
+    if (r) return `${esc(r[1])}\u2013${esc(r[2])}${/^\s*%?\s*$/.test(r[3]) ? esc(r[3].trim()) : `<small>${esc(r[3])}</small>`}`;
+    const m = String(d).match(/^([-+$]?[\d.,]+[%kMBT]?)(.*)$/); return m && m[2].trim() ? `${esc(m[1])}<small>${esc(m[2])}</small>` : esc(d);
+  };
+  const FLAG = {
+    stale: ['Latest available', 'The source hasn\u2019t published a newer number yet.'],
+    held: ['Held', 'Today\u2019s update failed, so this is the last good number.'],
+    needs_review: ['Under review', 'The new number jumped more than expected, so the last good one stays up until it\u2019s checked.'],
+  };
+  const THEME_IDS = new Set(THEMES.flatMap((t) => t.ids));
+  const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
   const TAGWORD = { better: 'Getting better', bad: 'Still bad', neutral: 'Watching' };
 
   const CSS = `
@@ -276,7 +290,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
   .card { background: var(--card); border: 1px solid var(--grid); border-radius: 14px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
   .card[hidden] { display: none; }
-  .card .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .card .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
   .card .lbl { font: 700 15px/1.3 var(--sans); margin-top: 6px; }
   .card .num { font: 900 32px/1.05 var(--sans); letter-spacing: -.02em; margin-top: 4px; }
   .card .chg { font: 700 14px/1.35 var(--sans); }
@@ -284,6 +298,9 @@
   .card .not { font: 400 13.5px/1.5 var(--serif); color: #4a4a4a; border-top: 1px dashed var(--grid); margin-top: 8px; padding-top: 10px; }
   .card .not b { font-family: var(--sans); font-weight: 800; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); display: block; margin-bottom: 2px; }
   .card .src { font: 600 12px/1.3 var(--sans); color: var(--sub); margin-top: auto; padding-top: 8px; }
+  .flag { display: inline-flex; align-items: center; gap: 6px; font: 800 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px 4px 7px; border-radius: 999px; border: 1.5px solid var(--grid); color: var(--sub); white-space: nowrap; }
+  .flag .pulse { width: 7px; height: 7px; }
+  .card .flagnote { font: 600 13px/1.45 var(--sans); color: var(--sub); }
   .card .src a { color: var(--sub); }
   .empty { padding: 24px; border: 1px dashed var(--grid); border-radius: 14px; color: var(--sub); }
 
@@ -342,6 +359,7 @@
   .fact .fk { font: 800 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); display: flex; align-items: center; gap: 8px; }
   .fact .fv { font: 900 34px/1.05 var(--sans); letter-spacing: -.02em; margin-top: 8px; }
   .fact .ft { font: 600 14.5px/1.45 var(--sans); margin-top: 4px; }
+  .fact .ctx { font: 400 14px/1.5 var(--serif); color: #444; margin: 8px 0 0; }
   .fact .fs { font: 600 12px/1.3 var(--sans); color: var(--sub); margin-top: 8px; }
   .fact .fs a { color: var(--sub); }
   .moveb { background: var(--ink); color: var(--bg); border-radius: 14px; padding: 20px; }
@@ -390,7 +408,8 @@
     constructor() {
       super();
       this.root = this.attachShadow({ mode: 'open' });
-      this.ticker = null; this.tickerLive = false;
+      // Start from the snapshot baked in at build time, then swap in live data.
+      this.ticker = TICKER_SNAPSHOT; this.tickerState = TICKER_SNAPSHOT ? 'checking' : 'loading';
       this.filter = 'all'; this.series = 'poverty'; this.open = 'licensing';
       try { const q = new URLSearchParams(location.search).get('road'); if (q) { this.open = q; this.deepLink = true; } } catch (e) {} this.wbCache = {};
     }
@@ -402,6 +421,7 @@
       this.app = this.root.getElementById('app');
       this.render();
       this.refresh();
+      this.loadSeries(this.series);
       let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => this.drawChart(), 200); });
     }
 
@@ -417,12 +437,11 @@
     async refresh() {
       try {
         this.ticker = await getJSON(TICKER_URL);
-        this.tickerLive = true;
+        this.tickerState = 'live';
       } catch (e) {
-        this.ticker = TICKER_SNAPSHOT; this.tickerLive = false;
+        this.ticker = TICKER_SNAPSHOT; this.tickerState = TICKER_SNAPSHOT ? 'saved' : 'failed';
       }
       this.render();
-      this.loadSeries(this.series);
       if (this.deepLink) { this.deepLink = false; setTimeout(() => { const d = this.root.getElementById('bb-detail'); if (d && d.firstElementChild) d.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
     }
 
@@ -459,19 +478,37 @@
         ${this.mapSection()}
         ${this.moveSection()}`;
       this.bind();
-      if (this.wbCache[this.series]) this.drawChart();
+      this.drawChart();
       if (this.open) this.showRoad(this.open, false);
     }
 
+    // Jobs numbers swing week to week, so pick the halves by their tags:
+    // the better half from whichever jobs number improved, the still half from one that didn't.
+    workPair() {
+      const get = (ids) => ids.map((id) => this.ind(id)).filter(Boolean);
+      const good = get(['prime_age_epop', 'unemployment', 'payrolls']).find((d) => d.tag === 'better')
+        || get(['unemployment', 'prime_age_epop', 'payrolls'])[0];
+      const still = get(['real_wages', 'participation', 'unemployment', 'prime_age_epop', 'payrolls']).find((d) => d.tag === 'bad' && d !== good)
+        || (good && good.id !== 'real_wages' ? this.ind('real_wages') : null);
+      return { good, still };
+    }
+
     hero(asOf) {
-      const pov = this.ind('extreme_poverty'), kid = this.ind('child_mortality'), jobs = this.ind('payrolls');
-      const card = (d, key, still) => d ? `
+      const pov = this.ind('extreme_poverty'), kid = this.ind('child_mortality');
+      const { good: jobs, still: jobsStill } = this.workPair();
+      const jobsMove = (d) => `the economy ${d.change < 0 ? 'lost' : 'added'} ${esc(String(d.change_display).replace(/^[-+]/, ''))} jobs last month`;
+      const card = (d, key, still, stillTag = 'bad', head = null) => d ? `
         <div class="pair">
           <div class="k"><span class="dot ${esc(d.tag)}"></span>${esc(key)}</div>
-          <div class="v">${big(d.display)}</div>
-          <div class="l">${esc(d.label)}: ${esc(d.change_display)} ${esc(d.change_label)}</div>
-          <div class="still"><span class="dot bad"></span><span>${still}</span></div>
+          <div class="v">${head ? head.v : big(d.display)}</div>
+          <div class="l">${head ? head.l : `${esc(d.label)}: ${esc(d.change_display)} ${esc(d.change_label)}`}</div>
+          <div class="still"><span class="dot ${esc(stillTag)}"></span><span>${still}</span></div>
         </div>` : `<div class="pair"><div class="k">Loading live data\u2026</div></div>`;
+      // Lead with the monthly change for payrolls: the story is the flow, not the 159M stock.
+      const jobsHead = jobs && jobs.id === 'payrolls' ? { v: big(jobs.change_display), l: `Jobs ${jobs.change < 0 ? 'lost' : 'added'} last month (${esc(jobs.display)} in all)` } : null;
+      const jobsStillText = jobsStill
+        ? `${jobsStill.tag === 'bad' ? 'But' : 'And'} ${jobsStill.id === 'payrolls' ? jobsMove(jobsStill) : `${esc(lower(jobsStill.label))}: ${esc(jobsStill.change_display)} ${esc(jobsStill.change_label)}`}.`
+        : 'But pay hasn\u2019t kept up for everyone.';
       const povStill = pov ? (pov.secondary ? `${esc(pov.secondary)} live on under $3 a day.` : 'Hundreds of millions still live on under $3 a day.') : '';
       return `
       <section class="hero" aria-labelledby="bb-h1"><div class="wrap">
@@ -481,9 +518,15 @@
         <div class="pairs">
           ${card(pov, 'Poverty', povStill)}
           ${card(kid, 'Child survival', 'Millions of kids still die before 5, mostly from things we know how to prevent.')}
-          ${card(jobs, 'Work', this.ind('real_wages') ? `But real pay: ${esc(this.ind('real_wages').change_display)} ${esc(this.ind('real_wages').change_label)}.` : 'But pay hasn\u2019t kept up for everyone.')}
+          ${card(jobs, 'Work', jobsStillText, jobsStill ? jobsStill.tag : 'bad', jobsHead)}
         </div>
-        <p class="live"><span class="pulse ${this.tickerLive ? '' : 'off'}"></span>${this.ticker ? (this.tickerLive ? `Live. Numbers refreshed ${esc(asOf)} from BLS, BEA, the Fed, CDC and the World Bank.` : `Showing the last saved numbers (${esc(asOf)}). Live data didn\u2019t load.`) : 'Loading live numbers\u2026'}</p>
+        <p class="live"><span class="pulse ${this.tickerState === 'live' ? '' : 'off'}"></span>${{
+          live: `Live. Numbers refreshed ${esc(asOf)} from BLS, BEA, the Fed, CDC and the World Bank.`,
+          checking: `Showing the saved numbers from ${esc(asOf)} while checking for today\u2019s\u2026`,
+          saved: `Showing the last saved numbers (${esc(asOf)}). Live data didn\u2019t load.`,
+          loading: 'Loading live numbers\u2026',
+          failed: 'The live numbers didn\u2019t load.',
+        }[this.tickerState]}</p>
         <div class="btns">
           <a class="btn" href="#roads" data-jump="roads">Explore the roads to better</a>
           <a class="btn ghost" href="#now" data-jump="now">See where we are</a>
@@ -492,20 +535,25 @@
     }
 
     dashboard(asOf) {
-      const items = (this.ticker && this.ticker.indicators) || [];
+      const items = ((this.ticker && this.ticker.indicators) || []).filter((d) => THEME_IDS.has(d.id));
       const counts = { all: items.length, better: 0, bad: 0, neutral: 0 };
       items.forEach((d) => { counts[d.tag] = (counts[d.tag] || 0) + 1; });
       const chip = (k, label, dot) => `<button class="chip" data-filter="${k}" aria-pressed="${this.filter === k}">${dot ? `<span class="dot ${k}"></span>` : ''}${label} <span class="n">${counts[k] || 0}</span></button>`;
       const cardFor = (d) => {
         const arw = d.change > 0 ? '\u25b2' : d.change < 0 ? '\u25bc' : '\u25a0';
         const hide = this.filter !== 'all' && d.tag !== this.filter;
+        const flag = FLAG[d.status];
+        const lost = d.change < 0 && /^added\b/.test(d.change_label || '');
+        const chg = lost ? String(d.change_display).replace(/^-/, '') : d.change_display;
+        const chgLabel = lost ? d.change_label.replace(/^added/, 'lost') : d.change_label;
         return `<article class="card" ${hide ? 'hidden' : ''}>
-          <div class="top"><span class="tag"><span class="dot ${esc(d.tag)}"></span>${TAGWORD[d.tag] || ''}</span></div><div class="lbl">${esc(d.label)}</div>
+          <div class="top"><span class="tag"><span class="dot ${esc(d.tag)}"></span>${TAGWORD[d.tag] || ''}</span>${flag ? `<span class="flag"><span class="pulse off" aria-hidden="true"></span>${flag[0]}</span>` : ''}</div><div class="lbl">${esc(d.label)}</div>
           <div class="num">${big(d.display)}</div>
-          <div class="chg"><span class="arw" aria-hidden="true">${arw}</span> ${esc(d.change_display)} <span style="color:var(--sub);font-weight:600">${esc(d.change_label)}</span></div>
+          <div class="chg"><span class="arw" aria-hidden="true">${arw}</span> ${esc(chg)} <span style="color:var(--sub);font-weight:600">${esc(chgLabel)}</span></div>
           ${d.secondary ? `<div class="chg">${esc(d.secondary)}</div>` : ''}
+          ${flag ? `<div class="flagnote">${flag[1]}</div>` : ''}
           <div class="not"><b>What this doesn\u2019t show</b>${esc(d.note)}</div>
-          <div class="src">${esc(d.as_of_label)} \u00b7 <a href="${esc(d.source_url)}" target="_blank" rel="noopener">${esc(d.source)}</a>${d.status && d.status !== 'ok' ? ` \u00b7 ${esc(d.status)}` : ''}</div>
+          <div class="src">${esc(d.as_of_label)} \u00b7 <a href="${esc(d.source_url)}" target="_blank" rel="noopener">${esc(d.source)}</a></div>
         </article>`;
       };
       const themes = THEMES.map((th) => {
@@ -525,7 +573,7 @@
             ${chip('all', 'All')}${chip('better', 'Getting better', true)}${chip('bad', 'Still bad', true)}${chip('neutral', 'Watching', true)}
           </div>
         </div>
-        ${items.length ? themes : `<div class="empty" style="margin-top:28px">The live numbers didn\u2019t load. Try refreshing, or see them on <a href="https://github.com/better-and-bad/ticker" target="_blank" rel="noopener">GitHub</a>.</div>`}
+        ${items.length ? themes : this.tickerState === 'loading' ? `<div class="empty" style="margin-top:28px">Loading the live numbers\u2026</div>` : `<div class="empty" style="margin-top:28px">The live numbers didn\u2019t load. Try refreshing, or see them on <a href="https://github.com/better-and-bad/ticker" target="_blank" rel="noopener">GitHub</a>.</div>`}
       </div></section>`;
     }
 
@@ -548,8 +596,9 @@
     }
 
     drawChart() {
-      const s = SERIES[this.series], c = this.wbCache[this.series];
-      const box = this.root.getElementById('svg'); if (!box || !c) return;
+      // No live data yet: draw the saved copy so the headline and the chart always match.
+      const s = SERIES[this.series], c = this.wbCache[this.series] || { rows: s.snap, live: false, pending: true };
+      const box = this.root.getElementById('svg'); if (!box) return;
       const rows = c.rows, first = rows[0], last = rows[rows.length - 1];
       const fmt = (v) => (s.unit === '%' ? v.toFixed(1) + '%' : s.unit === ' yrs' ? v.toFixed(1) + ' yrs' : v.toFixed(1));
       const narrow = (box.clientWidth || 1000) < 620;
@@ -558,6 +607,7 @@
       const x0 = Math.min(...xs), x1 = Math.max(...xs);
       let y0 = s.dir === 'up' ? Math.floor(Math.min(...ys) / 10) * 10 : 0, y1 = Math.ceil(Math.max(...ys) / 10) * 10;
       if (y1 === y0) y1 = y0 + 10;
+      const truncated = y0 > 0; // a shaded area on a cut-off axis exaggerates the change
       const X = (x) => P.l + ((x - x0) / (x1 - x0)) * (W - P.l - P.r);
       const Y = (y) => H - P.b - ((y - y0) / (y1 - y0)) * (H - P.t - P.b);
       const path = rows.map((r, i) => `${i ? 'L' : 'M'}${X(r[0]).toFixed(1)},${Y(r[1]).toFixed(1)}`).join('');
@@ -569,7 +619,7 @@
       const svg = `<svg class="chart${narrow ? ' narrow' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.label)}: ${fmt(first[1])} in ${first[0]}, ${fmt(last[1])} in ${last[0]}">
         ${ticksY.map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e8e0d0" stroke-width="1"/><text x="${P.l - 10}" y="${Y(t) + 4}" text-anchor="end">${Math.round(t)}${s.unit === '%' ? '%' : ''}</text>`).join('')}
         ${ticksX.map((t) => `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`).join('')}
-        <path d="${area}" fill="rgba(16,185,129,.12)"/>
+        ${truncated ? '' : `<path d="${area}" fill="rgba(16,185,129,.12)"/>`}
         <path d="${path}" fill="none" stroke="#10b981" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
         <g class="ends">
           <circle cx="${X(first[0])}" cy="${Y(first[1])}" r="6" fill="#f5f0e8" stroke="#1a1a1a" stroke-width="2.5"/>
@@ -581,12 +631,15 @@
       box.innerHTML = svg;
       const verb = s.dir === 'down' ? (last[1] < first[1] ? 'fell' : 'rose') : (last[1] > first[1] ? 'rose' : 'fell');
       const ratio = s.dir === 'down' ? first[1] / last[1] : null;
-      const extra = this.series === 'poverty' && ratio > 1.5 ? ` That\u2019s roughly ${Math.round(ratio * 10) / 10}\u00d7 less, while the world added billions of people.`
-        : this.series === 'child' && ratio > 1.5 ? ` More than half of those deaths are gone.`
-        : this.series === 'life' ? ` That\u2019s ${Math.round(last[1] - first[1])} extra years of life for the average person.` : '';
-      this.root.getElementById('finding').innerHTML = `${esc(s.tab)} ${verb} from <strong>${fmt(first[1])}</strong> in ${first[0]} to <strong>${fmt(last[1])}</strong> in ${last[0]}.${esc(extra)}`;
+      const part = { 2: 'half', 3: 'a third', 4: 'a quarter', 5: 'a fifth', 6: 'a sixth', 7: 'a seventh', 8: 'an eighth' }[Math.round(ratio)];
+      const extra = this.series === 'poverty' && ratio > 1.5 && part ? ` That\u2019s about ${part} of the ${first[0]} share, while the world added billions of people.`
+        : this.series === 'child' && ratio >= 2 ? ' The rate is less than half what it was.'
+        : this.series === 'child' && ratio > 1.5 ? ' The rate is down by more than a third.'
+        : this.series === 'life' ? ` That\u2019s about ${Math.round(last[1] - first[1])} more years a newborn can expect to live.` : '';
+      const unitWords = s.unit === ' per 1,000' ? ' per 1,000 births' : '';
+      this.root.getElementById('finding').innerHTML = `${esc(s.tab)} ${verb} from <strong>${fmt(first[1])}</strong>${unitWords} in ${first[0]} to <strong>${fmt(last[1])}</strong> in ${last[0]}.${esc(extra)}`;
       this.root.getElementById('ctitle').textContent = s.label;
-      this.root.getElementById('csrc').innerHTML = `Source: <a href="https://data.worldbank.org/indicator/${s.ind}" target="_blank" rel="noopener">World Bank, ${s.ind}</a> \u00b7 ${c.live ? `live${c.updated ? `, updated by the World Bank ${esc(fmtDate(c.updated))}` : ''}` : 'saved copy (live data didn\u2019t load)'}`;
+      this.root.getElementById('csrc').innerHTML = `Source: <a href="https://data.worldbank.org/indicator/${s.ind}" target="_blank" rel="noopener">World Bank, ${s.ind}</a> \u00b7 ${c.live ? `live${c.updated ? `, updated by the World Bank ${esc(fmtDate(c.updated))}` : ''}` : c.pending ? 'saved copy, checking the World Bank for updates\u2026' : 'saved copy (live data didn\u2019t load)'}`;
       this.root.getElementById('caveat').innerHTML = `<b style="font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub)">What this doesn\u2019t show \u00b7 </b>${esc(s.note)}`;
     }
 
@@ -600,7 +653,8 @@
             <span class="start">Today</span>
             <div class="stops">${roads.map((r) => {
               const lv = r.live && this.ind(r.live);
-              return `<button class="stop" data-road="${r.id}" aria-expanded="${this.open === r.id}" aria-controls="bb-detail"><span class="o" aria-hidden="true"></span><span class="txt"><span class="nm">${esc(r.short)}</span>${lv ? `<span class="lv">${esc(lv.label)}: ${esc(lv.display)}</span>` : `<span class="lv">${esc(r.stat.big)}</span>`}</span></button>`;
+              const per = lv && /^(Q\d \d{4}|\d{4})$/.test(lv.as_of_label || '') ? ` (${esc(lv.as_of_label)})` : '';
+              return `<button class="stop" data-road="${r.id}" aria-expanded="${this.open === r.id}" aria-controls="bb-detail"><span class="o" aria-hidden="true"></span><span class="txt"><span class="nm">${esc(r.short)}</span>${lv ? `<span class="lv">${esc(lv.label)}: ${esc(lv.display)}${per}</span>` : `<span class="lv">${esc(r.stat.big)}</span>`}</span></button>`;
             }).join('')}</div>
             <span class="end">Better</span>
           </div>
@@ -637,7 +691,7 @@
           ${r.post ? `<div class="block"><b>Jack\u2019s full take</b><a class="readon" href="${esc(r.post.url)}" target="_top">${esc(r.post.t)} \u2192</a></div>` : ''}
         </div>
         <div class="facts">
-          ${lv ? `<div class="fact"><div class="fk"><span class="pulse ${this.tickerLive ? '' : 'off'}"></span>Live \u00b7 ${esc(lv.as_of_label)}</div><div class="fv">${big(lv.display)}</div><div class="ft">${esc(lv.label)}: ${esc(lv.change_display)} ${esc(lv.change_label)}${lv.secondary ? `. ${esc(lv.secondary)}` : ''}</div><div class="fs"><a href="${esc(lv.source_url)}" target="_blank" rel="noopener">${esc(lv.source)}</a></div></div>` : ''}
+          ${lv ? `<div class="fact"><div class="fk"><span class="pulse ${this.tickerState === 'live' ? '' : 'off'}"></span>${r.context ? 'Context \u00b7 live' : 'Live'} \u00b7 ${esc(lv.as_of_label)}</div><div class="fv">${big(lv.display)}</div><div class="ft">${esc(lv.label)}: ${esc(lv.change_display)} ${esc(lv.change_label)}${lv.secondary ? `. ${esc(lv.secondary)}` : ''}</div>${r.context ? `<p class="ctx">${esc(r.context)}</p>` : ''}<div class="fs"><a href="${esc(lv.source_url)}" target="_blank" rel="noopener">${esc(lv.source)}</a></div></div>` : ''}
           <div class="fact"><div class="fk"><span class="dot bad"></span>The problem in one number</div><div class="fv">${esc(r.stat.big)}</div><div class="ft">${esc(r.stat.text)}</div><div class="fs"><a href="${esc(r.stat.url)}" target="_blank" rel="noopener">${esc(r.stat.src)}</a></div></div>
           <div class="fact moveb"><div class="fk">Your move</div><p>${esc(r.move.t)}</p><a class="go" href="${esc(r.move.url)}" ${r.move.url.startsWith('#') ? 'data-jump="chart"' : 'target="_blank" rel="noopener"'}>${esc(r.move.label)} \u2192</a></div>
         </div>
@@ -683,7 +737,8 @@
       $$('[data-series]').forEach((b) => b.addEventListener('click', () => {
         this.series = b.dataset.series;
         $$('[data-series]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        if (this.wbCache[this.series]) this.drawChart(); else { this.root.getElementById('finding').textContent = 'Loading\u2026'; this.loadSeries(this.series); }
+        this.drawChart();
+        if (!this.wbCache[this.series]) this.loadSeries(this.series);
       }));
       $$('.stop').forEach((b) => b.addEventListener('click', () => {
         if (this.open === b.dataset.road) { this.open = null; b.setAttribute('aria-expanded', 'false'); this.root.getElementById('bb-detail').innerHTML = ''; }
