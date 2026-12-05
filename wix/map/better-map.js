@@ -38,7 +38,6 @@
       ind: 'SH.DYN.MORT',
       tab: 'Child deaths',
       unit: ' per 1,000',
-      axis: 'Deaths per 1,000 births',
       dir: 'down',
       label: 'Children who die before age 5, per 1,000 born',
       note: 'A global average. In the poorest countries the rate is still many times higher.',
