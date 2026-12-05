@@ -38,6 +38,7 @@
       ind: 'SH.DYN.MORT',
       tab: 'Child deaths',
       unit: ' per 1,000',
+      axis: 'Deaths per 1,000 births',
       dir: 'down',
       label: 'Children who die before age 5, per 1,000 born',
       note: 'A global average. In the poorest countries the rate is still many times higher.',
@@ -47,6 +48,7 @@
       ind: 'SP.DYN.LE00.IN',
       tab: 'Life expectancy',
       unit: ' yrs',
+      axis: 'Years',
       dir: 'up',
       label: 'How long a baby born that year can expect to live (world)',
       note: 'An average at birth. It hides big gaps between and within countries, and the COVID dip in 2020\u201321.',
@@ -199,17 +201,19 @@
       post: { t: 'Half the World Escaped Poverty. Our Language Never Caught Up.', url: SITE + '/post/there-re-levels-to-this' },
     },
     {
-      id: 'addiction', region: 'life', short: 'Treat addiction as illness',
-      title: 'Treat addiction like the disease it is',
-      road: 'Make naloxone and medications for opioid addiction easy to get: in clinics, ERs and jails.',
+      id: 'addiction', region: 'life', short: 'Treat addiction, make pharma pay',
+      title: 'Treat addiction like the disease it is. Make the pushers pay.',
+      road: 'Make treatment and naloxone easy to get in clinics, ERs and jails, and hold the companies that flooded towns with pills to account.',
       live: 'overdose_deaths',
       stat: { big: 'Most', text: 'people with opioid use disorder in the US get no treatment at all', src: 'National Academies, 2019', url: 'https://www.nationalacademies.org/read/25310/chapter/2' },
       evidence: [
+        { t: 'Purdue Pharma, the maker of OxyContin, pleaded guilty in 2020 to three federal felonies, including misleading the DEA and paying doctors to write more prescriptions.', src: 'DOJ, 2020', url: 'https://www.justice.gov/opa/pr/justice-department-announces-global-resolution-criminal-and-civil-investigations-opioid' },
+        { t: 'Drugmakers, distributors and pharmacies have agreed to roughly $50 billion in opioid settlements, with most of it earmarked for treatment and prevention.', src: 'Healthcare Dive', url: 'https://www.healthcaredive.com/news/drug-distributors-300M-settlement-opioid-health-plans/725873/' },
         { t: 'Methadone, buprenorphine and naltrexone are FDA-approved, effective, and save lives. Most people who need them never get them.', src: 'National Academies, 2019', url: 'https://www.nationalacademies.org/read/25310/chapter/2' },
-        { t: 'Naloxone (Narcan) has been sold over the counter since 2023. It reverses an opioid overdose.', src: 'FDA', url: 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-over-counter-naloxone-nasal-spray' },
+        { t: 'In Demon Copperhead, Kingsolver\u2019s hero is born in a single-wide trailer to a teenage mother passed out from drugs. Big Pharma and a blind government let it happen. Trauma isn\u2019t our fault, but healing is our responsibility.', src: 'Jack\u2019s take', url: SITE + '/post/america-s-dog' },
       ],
-      tradeoff: 'Medicine isn\u2019t a cure-all. Recovery sticks when people also have housing, work and somebody who shows up.',
-      move: { t: 'Carry naloxone. It\u2019s cheap, legal, and could save a stranger tonight.', label: 'Learn about naloxone', url: 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-over-counter-naloxone-nasal-spray' },
+      tradeoff: 'Settlement money is one-time and easy to divert into other budgets. Medicine isn\u2019t a cure-all either: recovery sticks when people also have housing, work and somebody who shows up.',
+      move: { t: 'Carry naloxone. It reverses an overdose, it\u2019s been sold over the counter since 2023, and it could save a stranger tonight.', label: 'Learn about naloxone', url: 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-over-counter-naloxone-nasal-spray' },
       post: { t: 'The Dog of America', url: SITE + '/post/america-s-dog' },
     },
   ];
@@ -677,6 +681,7 @@
       const svg = `<svg class="chart${narrow ? ' narrow' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.label)}: ${fmt(first[1])} in ${first[0]}, ${fmt(last[1])} in ${last[0]}">
         ${ticksY.map((t) => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e8e0d0" stroke-width="1"/><text x="${P.l - 10}" y="${Y(t) + 4}" text-anchor="end">${Math.round(t)}${s.unit === '%' ? '%' : ''}</text>`).join('')}
         ${ticksX.map((t) => `<text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`).join('')}
+        ${s.axis ? `<text x="4" y="${Math.max(12, P.t - 10)}" text-anchor="start" style="font-weight:800">${esc(s.axis)}</text>` : ''}
         ${truncated ? '' : `<path d="${area}" fill="rgba(16,185,129,.12)"/>`}
         <path d="${path}" fill="none" stroke="#10b981" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
         <g class="ends">
