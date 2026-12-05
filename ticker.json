@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T22:02:56Z",
+  "generated_at": "2026-12-05T03:38:20Z",
   "indicators": [
     {
       "id": "unemployment",
@@ -408,6 +408,54 @@
       "note": "Lifespan at birth; hides big gaps by income and region.",
       "on_ticker": false,
       "sort": 17
+    },
+    {
+      "id": "electricity",
+      "label": "Electricity price inflation",
+      "group": "economy",
+      "value": 5.351,
+      "display": "5.4%",
+      "secondary": null,
+      "change": 1.306,
+      "change_display": "+1.3 pts",
+      "change_label": "vs. last month's rate",
+      "is_better": false,
+      "tag": "bad",
+      "as_of": "2026-10-01",
+      "as_of_label": "Oct 2026",
+      "frequency": "monthly",
+      "status": "ok",
+      "last_updated": "2026-12-05T03:38:20Z",
+      "source": "BLS via FRED",
+      "source_url": "https://fred.stlouisfed.org/series/CUSR0000SEHF01",
+      "series": "CUSR0000SEHF01",
+      "note": "A national average. What you pay depends on your state and your utility.",
+      "on_ticker": false,
+      "sort": 18
+    },
+    {
+      "id": "fed_interest",
+      "label": "Interest on the federal debt",
+      "group": "economy",
+      "value": 4.02,
+      "display": "4.0% of GDP",
+      "secondary": null,
+      "change": 0.049,
+      "change_display": "+0.05 pts",
+      "change_label": "vs. a year ago",
+      "is_better": false,
+      "tag": "bad",
+      "as_of": "2026-07-01",
+      "as_of_label": "Q3 2026",
+      "frequency": "quarterly",
+      "status": "ok",
+      "last_updated": "2026-12-05T03:38:20Z",
+      "source": "BEA via FRED",
+      "source_url": "https://fred.stlouisfed.org/series/A091RC1Q027SBEA",
+      "series": "A091RC1Q027SBEA, GDP",
+      "note": "Interest paid as a share of the whole economy. As a share of the federal budget it is far larger.",
+      "on_ticker": false,
+      "sort": 19
     }
   ]
 }
