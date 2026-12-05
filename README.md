@@ -25,8 +25,10 @@ Every weekday morning a GitHub Action runs `R/build_ticker.R`. It pulls each ind
 | World in extreme poverty | World Bank | `SI.POV.DDAY` | Annual | pts in 10 years |
 | Kids who die before 5 (world) | UN IGME via World Bank | `SH.DYN.MORT` | Annual | % in 10 years |
 | US life expectancy | World Bank | `SP.DYN.LE00.IN` | Annual | yrs in 10 years |
+| Electricity price inflation *(map road only)* | BLS via FRED | `CUSR0000SEHF01` | Monthly | pts vs. last month's rate |
+| Interest on the federal debt, % of GDP *(map road only)* | BEA via FRED | `A091RC1Q027SBEA`, `GDP` | Quarterly | pts vs. a year ago |
 
-Each indicator also carries a one-line note on what the number doesn't show.
+Each indicator also carries a one-line note on what the number doesn't show. The two *map road only* series ship with `on_ticker: false` and appear only inside their road on the Better Map, not on the dashboard or the ticker strip.
 
 ## `ticker.json` fields
 
