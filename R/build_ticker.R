@@ -404,6 +404,40 @@ specs <- list(
     fetch = function() {
       a <- annual_vs_decade(wb("USA", "SP.DYN.LE00.IN"))
       list(value = a$value, change = a$value - a$base, as_of = a$as_of)
+    }),
+
+  # ---------------- Road-only ----------------
+  # Shown inside a road on the Better Map, not on the dashboard or the ticker strip.
+  list(
+    id = "electricity", label = "Electricity price inflation", group = "economy",
+    frequency = "monthly", value_fmt = "pct1", change_fmt = "pts",
+    change_label = "vs. last month's rate", good_direction = "down", better_basis = "change",
+    max_jump = 4, stale_days = 75, on_ticker = FALSE,
+    source = "BLS via FRED", series = "CUSR0000SEHF01",
+    source_url = "https://fred.stlouisfed.org/series/CUSR0000SEHF01",
+    note = "A national average. What you pay depends on your state and your utility.",
+    fetch = function() {
+      d <- fred("CUSR0000SEHF01") |> mutate(yoy = (value / lag(value, 12) - 1) * 100) |>
+        filter(!is.na(yoy))
+      n <- nrow(d)
+      list(value = d$yoy[n], change = d$yoy[n] - d$yoy[n - 1], as_of = d$date[n])
+    }),
+
+  list(
+    id = "fed_interest", label = "Interest on the federal debt", group = "economy",
+    frequency = "quarterly", value_fmt = "pct1", change_fmt = "pts2",
+    change_label = "vs. a year ago", good_direction = "down", better_basis = "change",
+    max_jump = 1, stale_days = 200, on_ticker = FALSE,
+    source = "BEA via FRED", series = "A091RC1Q027SBEA, GDP",
+    source_url = "https://fred.stlouisfed.org/series/A091RC1Q027SBEA",
+    note = "Interest paid as a share of the whole economy. As a share of the federal budget it is far larger.",
+    fetch = function() {
+      i <- fred("A091RC1Q027SBEA", 3); g <- fred("GDP", 3)
+      d <- inner_join(i, g, by = "date", suffix = c("_int", "_gdp")) |>
+        mutate(share = value_int / value_gdp * 100)
+      l <- latest(d)
+      list(value = l$share, change = l$share - at_or_before(d |> transmute(date, value = share), l$date - 365),
+           as_of = l$date, display = sprintf("%.1f%% of GDP", l$share))
     })
 )
 
