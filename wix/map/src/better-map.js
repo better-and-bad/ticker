@@ -445,6 +445,7 @@
       try { const q = new URLSearchParams(location.search).get('road'); if (q) { this.open = q; this.deepLink = true; } } catch (e) {} this.wbCache = {};
       // On a phone an open road is ~1,800px tall and hides the rest of the map, so start closed.
       if (!this.deepLink && window.matchMedia && window.matchMedia('(max-width: 900px)').matches) this.open = null;
+      if (this.view === 'numbers') { this.open = null; this.deepLink = false; this.showAll = true; }
     }
 
     connectedCallback() {
@@ -454,6 +455,7 @@
       this.app = this.root.getElementById('app');
       this.render();
       this.refresh();
+      if (this.view === 'numbers') { if (location.hash === '#numbers') setTimeout(() => this.scrollIntoView({ behavior: 'smooth', block: 'start' }), 500); return; }
       this.loadSeries(this.series);
       let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => this.drawChart(), 200); });
     }
@@ -500,13 +502,20 @@
       clearTimeout(this._t); this._t = setTimeout(() => t.classList.remove('on'), 2200);
     }
 
+    // 'map' is the homepage; 'numbers' (the <bb-numbers> tag) is the live-numbers library on Explore.
+    get view() { return 'map'; }
+
     // ---------- render ----------
     render() {
       const T = this.ticker;
       const asOf = T ? fmtDate(T.generated_at) : '';
+      if (this.view === 'numbers') {
+        this.app.innerHTML = this.dashboard(asOf);
+        this.bind();
+        return;
+      }
       this.app.innerHTML = `
         ${this.hero(asOf)}
-        ${this.dashboard(asOf)}
         ${this.chartSection()}
         ${this.mapSection()}
         ${this.moveSection()}`;
@@ -563,7 +572,7 @@
         <div class="btns">
           <a class="btn" href="#roads" data-jump="roads">Explore the roads to better</a>
           <button class="btn ghost" data-act="subscribe">Get it weekly, free</button>
-          <a class="btn ghost" href="#now" data-jump="now">See where we are</a>
+          <a class="btn ghost" href="${SITE}/explore#numbers" target="_top">See all ${(this.ticker && (this.ticker.indicators || []).filter((d) => THEME_IDS.has(d.id)).length) || 17} live numbers</a>
         </div>
       </div></section>`;
     }
@@ -610,7 +619,7 @@
       }).join('');
       return `
       <section id="now" class="${this.showAll ? '' : 'compact'}${this.filter === 'all' ? '' : ' filtered'}" aria-labelledby="bb-now"><div class="wrap">
-        <p class="eyebrow"><i style="background:var(--see)"></i>See it · Where we are</p>
+        <p class="eyebrow"><i style="background:var(--see)"></i>Live numbers · Where we are</p>
         <div class="head">
           <div>
             <h2 id="bb-now">Where we are, today</h2>
@@ -859,4 +868,8 @@
   }
 
   if (!customElements.get('better-map')) customElements.define('better-map', BetterMap);
+
+  // Same component, numbers only: the live-numbers library on the Explore page.
+  class BBNumbers extends BetterMap { get view() { return 'numbers'; } }
+  if (!customElements.get('bb-numbers')) customElements.define('bb-numbers', BBNumbers);
 })();

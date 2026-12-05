@@ -177,6 +177,8 @@
   .mapcta b { font: 900 17px/1.3 var(--sans); display: block; }
   .mapcta span { font: 400 15px/1.5 var(--serif); color: #444; }
   .mapcta span.btn { font: 800 15px/1 var(--sans); color: var(--bg); white-space: nowrap; }
+  .numjump { margin: 14px 0 0; }
+  .numjump a { font: 800 15px/1.4 var(--sans); color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--see); padding: 8px 0 2px; }
   .about-hero h1 { font-size: clamp(34px, 4.6vw, 56px); }
 
   /* about */
@@ -376,7 +378,8 @@
         <p class="eyebrow"><i style="background:var(--ink)"></i>Explore</p>
         <h1>Ways to see it. Ways to fix it.</h1>
         <p class="lede">The whole library in one place. Lenses show you the world, policies argue for a better one, and books are where the big ideas come from.</p>
-        <a class="mapcta" href="${MAP}" target="_top"><span class="ic">${MAP_ICON}</span><span><b>New here? Start with the map.</b><span>Seventeen live numbers and ten roads to better, on one page.</span></span><span class="btn">Open the map</span></a>
+        <a class="mapcta" href="${MAP}" target="_top"><span class="ic">${MAP_ICON}</span><span><b>New here? Start with the map.</b><span>Ten roads to better, each tied to a live number, the evidence and the honest trade-off.</span></span><span class="btn">Open the map</span></a>
+        <p class="numjump"><a href="#numbers" data-numjump>Or jump to the live numbers: 17 that update every weekday \u2193</a></p>
         <div class="filters" role="search">
           <div class="frow"><span class="lab">Type</span>${chips('type', ['All', 'Lens', 'Policy', 'Book'])}</div>
           <div class="frow"><span class="lab">Topic</span>${chips('topic', topics)}</div>
@@ -389,6 +392,10 @@
       ${this.subscribePanel('Get the next one first.', 'One topic a week: the chart, the story, and the fix. Free.')}`;
     }
     bind() {
+      this.root.querySelectorAll('[data-numjump]').forEach((a) => a.addEventListener('click', (e) => {
+        const el = document.querySelector('bb-numbers'); if (!el) return;
+        e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
       this.root.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
         this.state[b.dataset.k] = b.dataset.v;
         this.root.querySelectorAll(`.chip[data-k="${b.dataset.k}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
