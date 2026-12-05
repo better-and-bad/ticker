@@ -205,7 +205,7 @@
       title: 'Treat addiction like the disease it is. Make the pushers pay.',
       road: 'Make treatment and naloxone easy to get in clinics, ERs and jails, and hold the companies that flooded towns with pills to account.',
       live: 'overdose_deaths',
-      stat: { big: 'Most', text: 'people with opioid use disorder in the US get no treatment at all', src: 'National Academies, 2019', url: 'https://www.nationalacademies.org/read/25310/chapter/2' },
+      stat: { big: '1 in 4', text: 'US adults who need opioid addiction treatment get the medications proven to keep them alive', src: 'CDC, 2024 (2022 data)', url: 'https://www.cdc.gov/mmwr/volumes/73/wr/mm7325a1.htm' },
       evidence: [
         { t: 'Purdue Pharma, the maker of OxyContin, pleaded guilty in 2020 to three federal felonies, including misleading the DEA and paying doctors to write more prescriptions.', src: 'DOJ, 2020', url: 'https://www.justice.gov/opa/pr/justice-department-announces-global-resolution-criminal-and-civil-investigations-opioid' },
         { t: 'Drugmakers, distributors and pharmacies have agreed to roughly $50 billion in opioid settlements, with most of it earmarked for treatment and prevention.', src: 'Healthcare Dive', url: 'https://www.healthcaredive.com/news/drug-distributors-300M-settlement-opioid-health-plans/725873/' },
