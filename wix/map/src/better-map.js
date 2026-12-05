@@ -302,6 +302,9 @@
   .flag .pulse { width: 7px; height: 7px; }
   .card .flagnote { font: 600 13px/1.45 var(--sans); color: var(--sub); }
   .card .src a { color: var(--sub); }
+  .morewrap { display: none; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 24px; }
+  #now.filtered .morewrap { display: none !important; }
+  .morenote { font: 600 14px/1.4 var(--sans); color: var(--sub); }
   .empty { padding: 24px; border: 1px dashed var(--grid); border-radius: 14px; color: var(--sub); }
 
   /* chart */
@@ -397,7 +400,17 @@
     .stop { flex-direction: row; max-width: none; text-align: left; gap: 14px; min-height: 48px; margin-left: -30px; }
     .stop .o { flex: none; }
     .stop .txt { display: flex; flex-direction: column; gap: 3px; }
-    .detail { grid-template-columns: 1fr; padding: 22px; gap: 8px; }
+    .detail { grid-template-columns: 1fr; padding: 22px; gap: 0; }
+    /* Number first, then the argument, then the move: flatten both columns and reorder. */
+    .detail > div, .detail > .facts { display: contents; }
+    .detail .fact { order: 1; margin-top: 14px; }
+    .detail .facts > .fact:first-child { margin-top: 22px; }
+    .detail .block { order: 2; }
+    .detail .moveb { order: 3; margin-top: 22px; }
+    .detail .pager { order: 4; }
+    #now.compact:not(.filtered) .theme .card:not(.lead) { display: none; }
+    #now.compact:not(.filtered) .theme { margin-top: 28px; }
+    .morewrap { display: flex; }
     section { padding: 52px 0; }
   }
   @media (min-width: 901px) { .stop .txt { display: flex; flex-direction: column; align-items: center; gap: 4px; } }
@@ -411,7 +424,10 @@
       // Start from the snapshot baked in at build time, then swap in live data.
       this.ticker = TICKER_SNAPSHOT; this.tickerState = TICKER_SNAPSHOT ? 'checking' : 'loading';
       this.filter = 'all'; this.series = 'poverty'; this.open = 'licensing';
+      this.showAll = false;
       try { const q = new URLSearchParams(location.search).get('road'); if (q) { this.open = q; this.deepLink = true; } } catch (e) {} this.wbCache = {};
+      // On a phone an open road is ~1,800px tall and hides the rest of the map, so start closed.
+      if (!this.deepLink && window.matchMedia && window.matchMedia('(max-width: 900px)').matches) this.open = null;
     }
 
     connectedCallback() {
@@ -539,14 +555,14 @@
       const counts = { all: items.length, better: 0, bad: 0, neutral: 0 };
       items.forEach((d) => { counts[d.tag] = (counts[d.tag] || 0) + 1; });
       const chip = (k, label, dot) => `<button class="chip" data-filter="${k}" aria-pressed="${this.filter === k}">${dot ? `<span class="dot ${k}"></span>` : ''}${label} <span class="n">${counts[k] || 0}</span></button>`;
-      const cardFor = (d) => {
+      const cardFor = (d, lead = false) => {
         const arw = d.change > 0 ? '▲' : d.change < 0 ? '▼' : '■';
         const hide = this.filter !== 'all' && d.tag !== this.filter;
         const flag = FLAG[d.status];
         const lost = d.change < 0 && /^added\b/.test(d.change_label || '');
         const chg = lost ? String(d.change_display).replace(/^-/, '') : d.change_display;
         const chgLabel = lost ? d.change_label.replace(/^added/, 'lost') : d.change_label;
-        return `<article class="card" ${hide ? 'hidden' : ''}>
+        return `<article class="card${lead ? ' lead' : ''}" ${hide ? 'hidden' : ''}>
           <div class="top"><span class="tag"><span class="dot ${esc(d.tag)}"></span>${TAGWORD[d.tag] || ''}</span>${flag ? `<span class="flag"><span class="pulse off" aria-hidden="true"></span>${flag[0]}</span>` : ''}</div><div class="lbl">${esc(d.label)}</div>
           <div class="num">${big(d.display)}</div>
           <div class="chg"><span class="arw" aria-hidden="true">${arw}</span> ${esc(chg)} <span style="color:var(--sub);font-weight:600">${esc(chgLabel)}</span></div>
@@ -556,13 +572,26 @@
           <div class="src">${esc(d.as_of_label)} · <a href="${esc(d.source_url)}" target="_blank" rel="noopener">${esc(d.source)}</a></div>
         </article>`;
       };
-      const themes = THEMES.map((th) => {
-        const rows = th.ids.map((id) => items.find((d) => d.id === id)).filter(Boolean);
+      // Phones show one lead number per topic. Make sure the four leads include at least one
+      // "Getting better" and one "Still bad", so the pairing shows on first view.
+      const byTheme = THEMES.map((th) => th.ids.map((id) => items.find((d) => d.id === id)).filter(Boolean));
+      const leads = byTheme.map((rows) => rows[0]);
+      const ensure = (tag, keep) => {
+        if (leads.some((d) => d && d.tag === tag)) return;
+        const sole = (i) => leads[i] && leads[i].tag === keep && leads.filter((d) => d && d.tag === keep).length === 1;
+        for (let i = 0; i < byTheme.length; i++) {
+          const alt = byTheme[i].find((d) => d.tag === tag);
+          if (alt && !sole(i)) { leads[i] = alt; return; }
+        }
+      };
+      ensure('bad', 'better'); ensure('better', 'bad');
+      const themes = THEMES.map((th, ti) => {
+        const rows = byTheme[ti];
         const vis = rows.filter((d) => this.filter === 'all' || d.tag === this.filter);
-        return rows.length ? `<div class="theme" ${vis.length ? '' : 'hidden'}><h3>${th.name}</h3><div class="grid">${rows.map(cardFor).join('')}</div></div>` : '';
+        return rows.length ? `<div class="theme" ${vis.length ? '' : 'hidden'}><h3>${th.name}</h3><div class="grid">${rows.map((d) => cardFor(d, d === leads[ti])).join('')}</div></div>` : '';
       }).join('');
       return `
-      <section id="now" aria-labelledby="bb-now"><div class="wrap">
+      <section id="now" class="${this.showAll ? '' : 'compact'}${this.filter === 'all' ? '' : ' filtered'}" aria-labelledby="bb-now"><div class="wrap">
         <p class="eyebrow"><i style="background:var(--see)"></i>See it · Where we are</p>
         <div class="head">
           <div>
@@ -573,7 +602,8 @@
             ${chip('all', 'All')}${chip('better', 'Getting better', true)}${chip('bad', 'Still bad', true)}${chip('neutral', 'Watching', true)}
           </div>
         </div>
-        ${items.length ? themes : this.tickerState === 'loading' ? `<div class="empty" style="margin-top:28px">Loading the live numbers…</div>` : `<div class="empty" style="margin-top:28px">The live numbers didn’t load. Try refreshing, or see them on <a href="https://github.com/better-and-bad/ticker" target="_blank" rel="noopener">GitHub</a>.</div>`}
+        ${items.length ? `<div id="bb-themes">${themes}</div>
+        <div class="morewrap"><button class="btn ghost" data-more aria-expanded="${this.showAll}" aria-controls="bb-themes">${this.showAll ? 'Show fewer' : `Show all ${items.length} numbers`}</button><span class="morenote">${this.showAll ? '' : `Showing one per topic, ${THEMES.length} of ${items.length}.`}</span></div>` : this.tickerState === 'loading' ? `<div class="empty" style="margin-top:28px">Loading the live numbers…</div>` : `<div class="empty" style="margin-top:28px">The live numbers didn’t load. Try refreshing, or see them on <a href="https://github.com/better-and-bad/ticker" target="_blank" rel="noopener">GitHub</a>.</div>`}
       </div></section>`;
     }
 
@@ -722,8 +752,18 @@
     bind() {
       const $$ = (s) => this.root.querySelectorAll(s);
       $$('[data-jump]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); this.jump(a.dataset.jump); }));
+      $$('[data-more]').forEach((b) => b.addEventListener('click', () => {
+        this.showAll = !this.showAll;
+        const sec = this.root.getElementById('now'), n = sec.querySelectorAll('.card').length;
+        sec.classList.toggle('compact', !this.showAll);
+        b.setAttribute('aria-expanded', String(this.showAll));
+        b.textContent = this.showAll ? 'Show fewer' : `Show all ${n} numbers`;
+        sec.querySelector('.morenote').textContent = this.showAll ? '' : `Showing one per topic, ${THEMES.length} of ${n}.`;
+        if (!this.showAll) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
       $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
         this.filter = b.dataset.filter;
+        this.root.getElementById('now').classList.toggle('filtered', this.filter !== 'all');
         $$('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         $$('.theme').forEach((th) => {
           let any = false;
