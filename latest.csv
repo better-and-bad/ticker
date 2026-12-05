@@ -1,0 +1,107 @@
+category,series_id,name,as_of,latest_display,headline_display,headline_value,good_direction,frequency,fred_last_updated,headline_year_ago,source_url
+labor,UNRATE,Unemployment rate,2026-11-01,4.0%,4.0%,4.0,down,M,2026-12-04 07:50:37-06,4.5,https://fred.stlouisfed.org/series/UNRATE
+labor,U6RATE,Underemployment rate (U-6),2026-11-01,7.5%,7.5%,7.5,down,M,2026-12-04 07:50:36-06,8.7,https://fred.stlouisfed.org/series/U6RATE
+labor,PAYEMS,Jobs added (nonfarm payrolls),2026-11-01,159.21M,-6K,-6.0,up,M,2026-12-04 07:50:38-06,41.0,https://fred.stlouisfed.org/series/PAYEMS
+labor,LNS12300060,Prime-age (25-54) employment rate,2026-11-01,80.7%,80.7%,80.7,up,M,2026-12-04 07:50:25-06,80.6,https://fred.stlouisfed.org/series/LNS12300060
+labor,CIVPART,Labor force participation,2026-11-01,61.8%,61.8%,61.8,up,M,2026-12-04 07:49:52-06,62.5,https://fred.stlouisfed.org/series/CIVPART
+labor,CES0500000003,Average hourly earnings,2026-11-01,$38.10,+3.0% y/y,2.972972972972987,up,M,2026-12-04 07:50:12-06,3.93258426966292,https://fred.stlouisfed.org/series/CES0500000003
+labor,AWHAETP,Average weekly hours (private),2026-11-01,34.40,34.40,34.4,,M,2026-12-04 07:49:35-06,34.3,https://fred.stlouisfed.org/series/AWHAETP
+labor,LNS13025703,Share of unemployed out 27+ weeks,2026-11-01,28.0%,28.0%,28.0,down,M,2026-12-04 07:49:22-06,24.4,https://fred.stlouisfed.org/series/LNS13025703
+labor,LNS14000006,Black unemployment rate,2026-11-01,6.4%,6.4%,6.4,down,M,2026-12-04 07:49:38-06,8.2,https://fred.stlouisfed.org/series/LNS14000006
+labor,LNS14000009,Hispanic unemployment rate,2026-11-01,4.5%,4.5%,4.5,down,M,2026-12-04 07:50:11-06,5.0,https://fred.stlouisfed.org/series/LNS14000009
+labor,LNS14000012,Teen (16-19) unemployment rate,2026-11-01,13.5%,13.5%,13.5,down,M,2026-12-04 07:47:34-06,16.3,https://fred.stlouisfed.org/series/LNS14000012
+labor,JTSJOL,Job openings,2026-10-01,7.74M,7.74M,7739.0,up,M,2026-12-01 09:10:42-06,7170.0,https://fred.stlouisfed.org/series/JTSJOL
+labor,JTSHIR,Hiring rate,2026-10-01,3.4%,3.4%,3.4,up,M,2026-12-01 09:10:54-06,3.3,https://fred.stlouisfed.org/series/JTSHIR
+labor,JTSQUR,Quit rate,2026-10-01,2.1%,2.1%,2.1,up,M,2026-12-01 09:10:58-06,1.9,https://fred.stlouisfed.org/series/JTSQUR
+labor,JTSLDR,Layoff rate,2026-10-01,1.0%,1.0%,1.0,down,M,2026-12-01 09:11:06-06,1.2,https://fred.stlouisfed.org/series/JTSLDR
+labor,ICSA,Initial jobless claims,2026-11-28,181K,181K,181000.0,down,W,2026-12-03 09:07:29-06,218000.0,https://fred.stlouisfed.org/series/ICSA
+labor,CCSA,Continuing jobless claims,2026-11-21,1.73M,1.73M,1730000.0,down,W,2026-12-03 09:07:30-06,1943000.0,https://fred.stlouisfed.org/series/CCSA
+inflation,CPIAUCSL,Inflation (CPI),2026-10-01,337,+3.9% y/y,3.9494353989170117,down,M,2026-11-10 08:12:46-06,2.8587179332828505,https://fred.stlouisfed.org/series/CPIAUCSL
+inflation,CPILFESL,Core inflation (CPI ex food & energy),2026-10-01,340,+2.8% y/y,2.772499058901423,down,M,2026-11-10 08:13:38-06,2.797212578209751,https://fred.stlouisfed.org/series/CPILFESL
+inflation,PCEPI,PCE inflation,2026-10-01,133,+3.8% y/y,3.844588778464675,down,M,2026-11-25 07:42:50-06,2.657412316640162,https://fred.stlouisfed.org/series/PCEPI
+inflation,PCEPILFE,Core PCE inflation (Fed target gauge),2026-10-01,131,+3.3% y/y,3.26111744583808,down,M,2026-11-25 07:42:53-06,2.704820055566337,https://fred.stlouisfed.org/series/PCEPILFE
+inflation,CUSR0000SAH1,Shelter inflation,2026-10-01,433,+3.4% y/y,3.4128898506062377,down,M,2026-11-10 08:13:07-06,3.254822895536602,https://fred.stlouisfed.org/series/CUSR0000SAH1
+inflation,CUSR0000SEHA,Rent inflation,2026-10-01,451,+2.9% y/y,2.8994378954879885,down,M,2026-11-10 08:13:21-06,3.147553705598072,https://fred.stlouisfed.org/series/CUSR0000SEHA
+inflation,CPIUFDSL,Food inflation,2026-10-01,352,+2.9% y/y,2.8921562898117203,down,M,2026-11-10 08:13:52-06,2.9395752309279377,https://fred.stlouisfed.org/series/CPIUFDSL
+inflation,CUSR0000SAF11,Grocery inflation (food at home),2026-10-01,323,+2.3% y/y,2.304374028610412,down,M,2026-11-10 08:12:42-06,2.404609782795797,https://fred.stlouisfed.org/series/CUSR0000SAF11
+inflation,CUSR0000SEFV,Restaurant inflation (food away from home),2026-10-01,401,+3.8% y/y,3.7593848726401147,down,M,2026-11-10 08:12:38-06,3.7157101206488408,https://fred.stlouisfed.org/series/CUSR0000SEFV
+inflation,CPIENGSL,Energy inflation,2026-10-01,340,+20.3% y/y,20.34958998705223,down,M,2026-11-10 08:13:16-06,3.5424519144478195,https://fred.stlouisfed.org/series/CPIENGSL
+inflation,CUSR0000SEHF01,Electricity price inflation,2026-10-01,309,+4.2% y/y,4.157708508845848,down,M,2026-11-10 08:13:33-06,5.335458382288727,https://fred.stlouisfed.org/series/CUSR0000SEHF01
+inflation,PCU9241269241261,Car insurance premium inflation (PPI),2026-10-01,224,+0.1% y/y,0.09241442736538374,down,M,2026-11-13 09:20:31-06,2.7623067394595635,https://fred.stlouisfed.org/series/PCU9241269241261
+inflation,CPIMEDSL,Medical care inflation,2026-10-01,596,+1.8% y/y,1.7500826316405371,down,M,2026-11-10 08:13:31-06,3.073292087313839,https://fred.stlouisfed.org/series/CPIMEDSL
+inflation,CUSR0000SETA01,New car inflation,2026-10-01,180,+0.7% y/y,0.7362450940322063,down,M,2026-11-10 08:13:55-06,0.8833912282188328,https://fred.stlouisfed.org/series/CUSR0000SETA01
+inflation,CUSR0000SETA02,Used car inflation,2026-10-01,180,-3.3% y/y,-3.3125392910682283,down,M,2026-11-10 08:13:59-06,4.713223131196043,https://fred.stlouisfed.org/series/CUSR0000SETA02
+inflation,CUUR0000SEEB,Tuition & childcare inflation,2026-10-01,940,+3.9% y/y,3.8734396734526166,down,M,2026-11-10 08:13:00-06,2.8957313793036565,https://fred.stlouisfed.org/series/CUUR0000SEEB
+inflation,APU0000708111,Price of a dozen eggs,2026-10-01,$2.32,$2.32,2.32,down,M,2026-11-10 07:35:43-06,3.174,https://fred.stlouisfed.org/series/APU0000708111
+inflation,APU0000703112,Price of ground beef (per lb),2026-10-01,$6.75,$6.75,6.755,down,M,2026-11-10 07:35:49-06,6.4315,https://fred.stlouisfed.org/series/APU0000703112
+inflation,APU0000717311,Price of ground coffee (per lb),2026-10-01,$9.25,$9.25,9.249,down,M,2026-11-10 07:36:12-06,9.1985,https://fred.stlouisfed.org/series/APU0000717311
+inflation,GASREGW,Gas price (regular gallon),2026-11-30,$3.50,$3.50,3.505,down,W,2026-12-01 09:03:30-06,3.061,https://fred.stlouisfed.org/series/GASREGW
+inflation,PPIFIS,Producer prices (PPI final demand),2026-10-01,160,+6.5% y/y,6.5242390603500455,down,M,2026-11-13 09:20:45-06,2.8333356118501074,https://fred.stlouisfed.org/series/PPIFIS
+inflation,IR,Import prices,2026-10-01,154,+9.1% y/y,9.078014184397176,down,M,2026-11-17 07:42:55-06,-0.07087172218284143,https://fred.stlouisfed.org/series/IR
+inflation,T5YIE,5-yr inflation expectations (bond market),2026-12-04,2.1%,2.1%,2.12,,D,2026-12-04 16:02:35-06,2.29,https://fred.stlouisfed.org/series/T5YIE
+inflation,MICH,1-yr inflation expectations (consumers),2026-10-01,4.7%,4.7%,4.7,down,M,2026-11-20 10:33:21-06,4.6,https://fred.stlouisfed.org/series/MICH
+growth,A191RL1Q225SBEA,Real GDP growth (annualized),2026-07-01,4.3%,4.3%,4.3,up,Q,2026-11-25 07:55:45-06,3.9,https://fred.stlouisfed.org/series/A191RL1Q225SBEA
+growth,GDPNOW,Atlanta Fed GDPNow estimate,2026-10-01,3.1%,3.1%,3.1036,up,Q,2026-12-01 11:02:28-06,4.2373,https://fred.stlouisfed.org/series/GDPNOW
+growth,INDPRO,Industrial production,2026-10-01,102,+1.7% y/y,1.6593883857727532,up,M,2026-11-24 11:07:25-06,1.2458776108464686,https://fred.stlouisfed.org/series/INDPRO
+growth,RSAFS,Retail sales,2026-10-01,$748.2B,+6.8% y/y,6.8234091489905335,up,M,2026-11-17 07:36:38-06,2.7308274470231986,https://fred.stlouisfed.org/series/RSAFS
+growth,RRSFS,Real retail sales,2026-10-01,$221.7B,+2.4% y/y,2.3844653020699935,up,M,2026-11-17 07:40:24-06,0.24697473311914298,https://fred.stlouisfed.org/series/RRSFS
+growth,PCEC96,Real consumer spending,2026-10-01,$17.00T,+2.5% y/y,2.5036623522248336,up,M,2026-11-25 07:42:49-06,2.4874730461968086,https://fred.stlouisfed.org/series/PCEC96
+growth,DSPIC96,Real disposable income,2026-10-01,$18.46T,+1.6% y/y,1.6066356971444762,up,M,2026-11-25 07:43:12-06,1.4178537935962021,https://fred.stlouisfed.org/series/DSPIC96
+growth,PSAVERT,Personal saving rate,2026-10-01,4.1%,4.1%,4.1,,M,2026-11-25 07:42:53-06,4.9,https://fred.stlouisfed.org/series/PSAVERT
+growth,TCU,Capacity utilization,2026-10-01,76.8%,76.8%,76.7608,,M,2026-11-24 11:05:23-06,76.5364,https://fred.stlouisfed.org/series/TCU
+growth,DGORDER,Durable goods orders,2026-10-01,$346.8B,+12.8% y/y,12.770426244432166,up,M,2026-12-03 09:36:43-06,4.877483240471103,https://fred.stlouisfed.org/series/DGORDER
+growth,CP,Corporate profits (after tax),2026-07-01,$4.42T,+23.1% y/y,23.08144590447574,,Q,2026-11-25 07:56:56-06,6.535540243691473,https://fred.stlouisfed.org/series/CP
+growth,OPHNFB,Labor productivity,2026-07-01,122,+2.1% y/y,2.057523605437628,up,Q,2026-11-05 07:38:56-06,2.662289672241025,https://fred.stlouisfed.org/series/OPHNFB
+growth,BABATOTALSAUS,New business applications,2026-10-01,502K,502K,501609.0,up,M,2026-11-12 11:08:50-06,506651.0,https://fred.stlouisfed.org/series/BABATOTALSAUS
+growth,SAHMREALTIME,Sahm rule recession indicator,2026-11-01,-0.03,-0.03,-0.03,down,M,2026-12-04 07:55:26-06,0.43,https://fred.stlouisfed.org/series/SAHMREALTIME
+growth,RECPROUSM156N,Recession probability (smoothed),2026-10-01,1.2%,1.2%,1.18,down,M,2026-12-01 07:02:42-06,0.68,https://fred.stlouisfed.org/series/RECPROUSM156N
+housing,HOUST,Housing starts,2026-10-01,1.31M,1.31M,1309.0,up,M,2026-11-18 07:33:35-06,1273.0,https://fred.stlouisfed.org/series/HOUST
+housing,PERMIT,Building permits,2026-10-01,1.30M,1.30M,1297.0,up,M,2026-11-25 09:03:26-06,1418.0,https://fred.stlouisfed.org/series/PERMIT
+housing,CSUSHPINSA,Home prices (Case-Shiller),2026-09-01,336,+2.1% y/y,2.0910553185537584,,M,2026-11-24 11:07:58-06,1.3110673677919849,https://fred.stlouisfed.org/series/CSUSHPINSA
+housing,MSPUS,Median home sale price,2026-07-01,"$393,300","$393,300",393300.0,,Q,2026-10-27 09:03:57-05,410100.0,https://fred.stlouisfed.org/series/MSPUS
+housing,EXHOSLUSM495S,Existing home sales,2026-10-01,3.75M,3.75M,3750000.0,up,M,2026-11-12 09:08:19-06,4110000.0,https://fred.stlouisfed.org/series/EXHOSLUSM495S
+housing,HSN1F,New home sales,2026-10-01,701K,701K,701.0,up,M,2026-11-25 09:03:30-06,652.0,https://fred.stlouisfed.org/series/HSN1F
+housing,MSACSR,Months of new-home supply,2026-10-01,8.00,8.00,8.0,,M,2026-11-25 09:03:25-06,9.0,https://fred.stlouisfed.org/series/MSACSR
+housing,FIXHAI,Housing affordability index,2026-10-01,101,101,100.7,up,M,2026-11-12 09:34:30-06,107.3,https://fred.stlouisfed.org/series/FIXHAI
+housing,MORTGAGE30US,30-yr mortgage rate,2026-12-03,7.2%,7.2%,7.21,down,W,2026-12-03 11:03:28-06,6.23,https://fred.stlouisfed.org/series/MORTGAGE30US
+housing,RRVRUSQ156N,Rental vacancy rate,2026-07-01,7.6%,7.6%,7.6,,Q,2026-10-28 09:33:34-05,7.1,https://fred.stlouisfed.org/series/RRVRUSQ156N
+housing,RHORUSQ156N,Homeownership rate,2026-07-01,65.5%,65.5%,65.5,up,Q,2026-10-28 09:33:42-05,65.3,https://fred.stlouisfed.org/series/RHORUSQ156N
+rates,DFF,Fed funds rate,2026-12-03,3.9%,3.9%,3.89,,D,2026-12-04 15:16:41-06,3.89,https://fred.stlouisfed.org/series/DFF
+rates,DGS2,2-yr Treasury yield,2026-12-03,4.9%,4.9%,4.86,,D,2026-12-04 15:16:40-06,3.47,https://fred.stlouisfed.org/series/DGS2
+rates,DGS10,10-yr Treasury yield,2026-12-03,5.1%,5.1%,5.08,,D,2026-12-04 15:16:50-06,4.02,https://fred.stlouisfed.org/series/DGS10
+rates,DGS30,30-yr Treasury yield,2026-12-03,5.4%,5.4%,5.42,,D,2026-12-04 15:16:45-06,4.67,https://fred.stlouisfed.org/series/DGS30
+rates,T10Y2Y,Yield curve (10y minus 2y),2026-12-04,0.22%,0.22%,0.22,,D,2026-12-04 16:02:35-06,0.55,https://fred.stlouisfed.org/series/T10Y2Y
+rates,T10Y3M,Yield curve (10y minus 3m),2026-12-04,0.67%,0.67%,0.67,,D,2026-12-04 16:02:32-06,0.14,https://fred.stlouisfed.org/series/T10Y3M
+rates,DFII10,10-yr real yield (TIPS),2026-12-03,3.0%,3.0%,2.95,,D,2026-12-04 15:16:39-06,1.79,https://fred.stlouisfed.org/series/DFII10
+rates,WALCL,Fed balance sheet,2026-12-02,$6.74T,$6.74T,6737773.0,,W,2026-12-03 15:32:44-06,6552419.0,https://fred.stlouisfed.org/series/WALCL
+rates,M2SL,Money supply (M2),2026-10-01,$23.53T,+5.9% y/y,5.893417210020213,,M,2026-11-24 12:02:08-06,4.27945999971846,https://fred.stlouisfed.org/series/M2SL
+markets,SP500,S&P 500,2026-12-03,"7,406","7,406",7405.98,up,D,2026-12-04 10:10:55-06,6849.09,https://fred.stlouisfed.org/series/SP500
+markets,NASDAQCOM,Nasdaq composite,2026-12-04,"24,187","24,187",24186.78,up,D,2026-12-04 22:39:50-06,23365.69,https://fred.stlouisfed.org/series/NASDAQCOM
+markets,VIXCLS,VIX (fear index),2026-12-03,18.46,18.46,18.46,down,D,2026-12-04 08:37:28-06,16.35,https://fred.stlouisfed.org/series/VIXCLS
+markets,DTWEXBGS,Dollar index (broad),2026-11-27,124,124,123.9881,,D,2026-11-30 15:17:02-06,121.8653,https://fred.stlouisfed.org/series/DTWEXBGS
+markets,BAMLH0A0HYM2,Junk-bond spread,2026-12-03,3.5%,3.5%,3.48,down,D,2026-12-04 09:21:40-06,2.95,https://fred.stlouisfed.org/series/BAMLH0A0HYM2
+markets,BAMLC0A0CM,Investment-grade bond spread,2026-12-03,0.93%,0.93%,0.93,down,D,2026-12-04 09:15:39-06,0.82,https://fred.stlouisfed.org/series/BAMLC0A0CM
+markets,NFCI,Financial conditions (Chicago Fed),2026-11-27,-0.41,-0.41,-0.407,down,W,2026-12-02 07:36:30-06,-0.507,https://fred.stlouisfed.org/series/NFCI
+markets,STLFSI4,Financial stress (St. Louis Fed),2026-11-27,-0.14,-0.14,-0.143,down,W,2026-12-02 14:22:34-06,-0.1237,https://fred.stlouisfed.org/series/STLFSI4
+households,DRCCLACBS,Credit card delinquency rate,2026-07-01,2.8%,2.8%,2.83,down,Q,2026-12-01 13:05:03-06,2.98,https://fred.stlouisfed.org/series/DRCCLACBS
+households,DRSFRMACBS,Mortgage delinquency rate,2026-07-01,1.8%,1.8%,1.81,down,Q,2026-12-01 13:05:02-06,1.79,https://fred.stlouisfed.org/series/DRSFRMACBS
+households,TERMCBCCALLNS,Credit card interest rate,2026-08-01,21.2%,21.2%,21.19,down,M,2026-10-07 14:01:28-05,21.39,https://fred.stlouisfed.org/series/TERMCBCCALLNS
+households,TOTALSL,Consumer credit outstanding,2026-09-01,$5224.42T,+3.0% y/y,3.0057898110673165,,M,2026-11-06 16:03:55-06,0.26922461154645916,https://fred.stlouisfed.org/series/TOTALSL
+households,TDSP,Household debt service ratio,2026-04-01,11.1%,11.1%,11.111439,down,Q,2026-09-22 14:31:29-05,11.124247,https://fred.stlouisfed.org/series/TDSP
+households,HDTGPDUSQ163N,Household debt (% of GDP),2026-04-01,67.6%,67.6%,67.5662727287,down,Q,2026-12-01 07:03:36-06,68.4623968967,https://fred.stlouisfed.org/series/HDTGPDUSQ163N
+households,MEHOINUSA672N,Real median household income,2025-01-01,"$87,460","$87,460",87460.0,up,A,2026-09-16 15:39:42-05,85210.0,https://fred.stlouisfed.org/series/MEHOINUSA672N
+households,SIPOVGINIUSA,Income inequality (Gini index),2024-01-01,41.80,41.80,41.8,down,A,2026-04-14 20:10:07-05,41.8,https://fred.stlouisfed.org/series/SIPOVGINIUSA
+households,UMCSENT,Consumer sentiment (U. Michigan),2026-10-01,48.00,48.00,48.0,up,M,2026-11-20 10:33:19-06,53.6,https://fred.stlouisfed.org/series/UMCSENT
+households,USEPUINDXD,Economic policy uncertainty,2026-12-03,162,162,162.43,down,D,2026-12-04 08:03:30-06,323.26,https://fred.stlouisfed.org/series/USEPUINDXD
+fiscal,GFDEBTN,Federal debt,2026-04-01,$39.46T,$39.46T,39462398.0,,Q,2026-10-01 09:22:21-05,36211469.0,https://fred.stlouisfed.org/series/GFDEBTN
+fiscal,GFDEGDQ188S,Federal debt (% of GDP),2026-04-01,121.2%,121.2%,121.18773,down,Q,2026-10-28 19:22:23-05,118.22156,https://fred.stlouisfed.org/series/GFDEGDQ188S
+fiscal,FYFSGDA188S,Federal surplus/deficit (% of GDP),2025-01-01,-5.8%,-5.8%,-5.7527,up,A,2026-10-28 19:22:23-05,-6.2381,https://fred.stlouisfed.org/series/FYFSGDA188S
+fiscal,MTSDS133FMS,Monthly federal surplus/deficit,2026-10-01,-$404.1B,-$404.1B,-404063.54787759,up,M,2026-11-12 14:04:29-06,-284350.0507828,https://fred.stlouisfed.org/series/MTSDS133FMS
+fiscal,A091RC1Q027SBEA,Federal interest payments,2026-07-01,$1.33T,$1.33T,1328.827,down,Q,2026-10-29 08:01:42-05,1238.252,https://fred.stlouisfed.org/series/A091RC1Q027SBEA
+fiscal,B235RC1Q027SBEA,Customs duties (tariff revenue),2026-07-01,$275.3B,$275.3B,275.296,,Q,2026-10-29 08:02:10-05,333.75,https://fred.stlouisfed.org/series/B235RC1Q027SBEA
+trade,BOPGSTB,Trade balance,2026-09-01,-$105.0B,-$105.0B,-105047.0,,M,2026-11-04 07:55:30-06,-59392.0,https://fred.stlouisfed.org/series/BOPGSTB
+commodities,DCOILWTICO,Oil price (WTI),2026-12-01,$86.72,$86.72,86.72,,D,2026-12-02 12:17:34-06,58.58,https://fred.stlouisfed.org/series/DCOILWTICO
+commodities,DCOILBRENTEU,Oil price (Brent),2026-12-01,$98.28,$98.28,98.28,,D,2026-12-02 12:17:33-06,64.07,https://fred.stlouisfed.org/series/DCOILBRENTEU
+commodities,DHHNGSP,Natural gas price (Henry Hub),2026-12-01,$3.14,$3.14,3.14,,D,2026-12-02 12:32:29-06,4.59,https://fred.stlouisfed.org/series/DHHNGSP
+commodities,PCOPPUSDM,Copper price,2026-10-01,"$14,508","$14,508",14507.9736363636,,M,2026-12-01 10:58:46-06,10739.91826086957,https://fred.stlouisfed.org/series/PCOPPUSDM
+commodities,PWHEAMTUSDM,Wheat price,2026-10-01,$217,$217,217.4910908317,,M,2026-12-01 10:58:39-06,157.39233125,https://fred.stlouisfed.org/series/PWHEAMTUSDM
