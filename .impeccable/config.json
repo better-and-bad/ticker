@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "wix/map/src/better-map.js"
+        ],
+        "createdAt": "2026-12-05T02:51:17.037Z",
+        "reason": "user confirmed: Fix-it rail in DESIGN.md"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "wix/map/better-map.js"
+        ],
+        "createdAt": "2026-12-05T02:51:17.052Z",
+        "reason": "user confirmed: Fix-it rail in DESIGN.md"
+      }
+    ]
+  }
+}
