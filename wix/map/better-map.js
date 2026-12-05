@@ -107,7 +107,7 @@
       id: 'schools', region: 'work', short: 'Let the dollar follow the kid',
       title: 'Let the dollar follow the kid',
       road: 'Fund students, not buildings: charters, open enrollment and education savings accounts.',
-      stat: { big: '+16 days', text: 'more reading growth a year for the typical charter student vs. matched district peers', src: 'Stanford CREDO, 2023', url: 'https://ncss3.stanford.edu/executive-summary/' },
+      stat: { big: '+16 days', mini: '+16 days of reading a year', text: 'more reading growth a year for the typical charter student vs. matched district peers', src: 'Stanford CREDO, 2023', url: 'https://ncss3.stanford.edu/executive-summary/' },
       evidence: [
         { t: 'Across 29 states, D.C. and New York City, charter students gained 16 extra days of learning in reading and 6 in math per year.', src: 'CREDO NCSS3, 2023', url: 'https://credo.stanford.edu/wp-content/uploads/2023/06/NCSS3-Press-Release-.pdf' },
         { t: 'The gains were largest for Black and Hispanic students and students in poverty: the kids district schools serve worst.', src: 'CREDO NCSS3, 2023', url: 'https://ncss3.stanford.edu/executive-summary/' },
@@ -175,7 +175,7 @@
       id: 'trusts', region: 'gov', short: 'No trading on secrets',
       title: 'Politicians shouldn\u2019t trade on what they know',
       road: 'Members of Congress and senior officials hold blind trusts or index funds. Nothing else.',
-      stat: { big: '45 days', text: 'how long members of Congress get to disclose a stock trade', src: 'STOCK Act, 2012', url: 'https://www.congress.gov/bill/112th-congress/senate-bill/2038' },
+      stat: { big: '45 days', mini: '45 days to disclose a trade', text: 'how long members of Congress get to disclose a stock trade', src: 'STOCK Act, 2012', url: 'https://www.congress.gov/bill/112th-congress/senate-bill/2038' },
       evidence: [
         { t: 'Lawmakers write the rules that move markets, sit in closed briefings, and may legally trade individual stocks, as long as they report it later.', src: 'STOCK Act, 2012', url: 'https://www.congress.gov/bill/112th-congress/senate-bill/2038' },
       ],
@@ -342,8 +342,9 @@
   .stop[aria-expanded="true"] .o { background: var(--ink); border-color: var(--ink); transform: scale(1.2); }
   .stop .nm { background: var(--bg); padding: 2px 6px; border-radius: 6px; }
   .stop .lv { font: 700 11px/1 var(--sans); color: var(--sub); }
+  .stop .lvsrc { font-weight: 600; }
 
-  .detail { margin: 8px 0 24px; background: var(--card); border: 1px solid var(--grid); border-left: 6px solid var(--fix); border-radius: 18px; padding: 32px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; animation: rise .25s ease; }
+  .detail { margin: 8px 0 24px; background: var(--card); border: 1px solid var(--grid); border-left: 6px solid var(--fix); border-radius: 18px; padding: 32px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 36px; animation: rise .25s ease; }
   .detail:focus { outline: none; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .detail .rg { font: 800 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--fixInk); }
@@ -370,17 +371,31 @@
   .moveb p { font: 400 16px/1.5 var(--serif); margin: 8px 0 14px; }
   .moveb a.go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--fix); color: var(--ink); font: 800 14px/1 var(--sans); text-decoration: none; }
   .readon { display: inline-flex; gap: 8px; align-items: center; font: 800 15px/1.4 var(--sans); text-decoration: none; border-bottom: 2px solid var(--fix); padding-bottom: 2px; margin-top: 6px; }
-  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; grid-column: 1 / -1; border-top: 1px dashed var(--grid); padding-top: 18px; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; grid-column: 1 / -1; border-top: 1px dashed var(--grid); padding-top: 18px; }
   .pager button { appearance: none; background: none; border: 0; cursor: pointer; font: 800 14px/1.3 var(--sans); color: var(--ink); min-height: 44px; padding: 0 4px; text-align: left; }
   .pager button:last-child { text-align: right; }
 
   /* your move */
-  .moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
-  .mv { background: var(--card); border: 1px solid var(--grid); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 10px; }
-  .mv .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #efe8db; font-size: 20px; }
-  .mv h3 { font-size: 24px; }
-  .mv p { font: 400 15.5px/1.55 var(--serif); margin: 0; color: #333; }
-  .mv .btn { margin-top: auto; align-self: flex-start; }
+  .subpanel { margin-top: 36px; background: var(--ink); color: var(--bg); border-radius: 20px; padding: 36px; display: grid; grid-template-columns: 1.4fr auto; gap: 32px; align-items: center; }
+  .subpanel .k-in { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #cfc6b6; margin: 0; }
+  .subpanel h3 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; margin-top: 12px; color: var(--bg); }
+  .subpanel p { font: 400 17px/1.6 var(--serif); color: #e7e0d3; margin: 10px 0 0; }
+  .btn.onink { background: var(--bg); color: var(--ink); border-color: var(--bg); }
+  .also { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 48px; margin-top: 36px; }
+  .alt { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 20px; border-top: 1px solid var(--grid); }
+  .alt h3 { font: 900 17px/1.3 var(--sans); }
+  .alt p { font: 400 15.5px/1.55 var(--serif); color: #333; margin: 0; max-width: 60ch; }
+  .alt .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  .alt .links a { font: 800 15px/1.4 var(--sans); text-decoration: none; border-bottom: 2px solid var(--fix); padding: 8px 0 2px; }
+  .chartcta { font: 400 16px/1.55 var(--serif); color: #333; margin: 18px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  button.readon { appearance: none; background: none; border: 0; border-bottom: 2px solid var(--fix); border-radius: 0; color: var(--ink); cursor: pointer; padding: 8px 0 2px; }
+  .livemark { width: 7px; height: 7px; border-radius: 50%; background: var(--see); box-shadow: 0 0 0 2px rgba(16,185,129,.28); display: inline-block; flex: none; margin-right: 6px; vertical-align: 1px; }
+  .legstop { position: relative; width: 26px; height: 12px; flex: none; display: inline-block; }
+  .legstop::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; background: var(--fix); border-radius: 2px; }
+  .legstop::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--bg); border: 3px solid var(--fix); box-sizing: border-box; }
+  .dtools { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 6px; margin: -14px -12px 4px 0; }
+  .tool { appearance: none; background: transparent; border: 0; border-radius: 999px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; font: 800 14px/1 var(--sans); color: var(--ink); cursor: pointer; }
+  .tool:hover { background: #efe8db; }
   .how { margin-top: 48px; font: 400 15px/1.6 var(--serif); color: var(--sub); max-width: 760px; }
   .how a { color: var(--ink); }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); font: 700 14px/1 var(--sans); padding: 14px 18px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
@@ -388,7 +403,9 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   @media (max-width: 900px) {
-    .pairs, .moves { grid-template-columns: 1fr; }
+    .pairs, .also { grid-template-columns: 1fr; }
+    .subpanel { grid-template-columns: 1fr; padding: 26px; gap: 20px; }
+    .dtools { justify-content: space-between; margin: -8px -8px 6px -8px; }
     .pair { min-height: 0; }
     .line { grid-template-columns: 1fr; gap: 12px; }
     .track { flex-direction: column; align-items: stretch; min-height: 0; padding-left: 22px; }
@@ -402,7 +419,7 @@
     .stop .txt { display: flex; flex-direction: column; gap: 3px; }
     .detail { grid-template-columns: 1fr; padding: 22px; gap: 0; }
     /* Number first, then the argument, then the move: flatten both columns and reorder. */
-    .detail > div, .detail > .facts { display: contents; }
+    .detail > div:not(.dtools), .detail > .facts { display: contents; }
     .detail .fact { order: 1; margin-top: 14px; }
     .detail .facts > .fact:first-child { margin-top: 22px; }
     .detail .block { order: 2; }
@@ -545,6 +562,7 @@
         }[this.tickerState]}</p>
         <div class="btns">
           <a class="btn" href="#roads" data-jump="roads">Explore the roads to better</a>
+          <button class="btn ghost" data-act="subscribe">Get it weekly, free</button>
           <a class="btn ghost" href="#now" data-jump="now">See where we are</a>
         </div>
       </div></section>`;
@@ -622,6 +640,7 @@
           <figcaption class="cfoot"><span id="csrc"></span><span>betterandbad.com</span></figcaption>
           <p class="caveat" id="caveat"></p>
         </figure>
+        <p class="chartcta">One chart like this a week, with the story behind it and the fix. <button class="readon" data-act="subscribe">Subscribe, free \u2192</button></p>
       </div></section>`;
     }
 
@@ -684,7 +703,7 @@
             <div class="stops">${roads.map((r) => {
               const lv = r.live && this.ind(r.live);
               const per = lv && /^(Q\d \d{4}|\d{4})$/.test(lv.as_of_label || '') ? ` (${esc(lv.as_of_label)})` : '';
-              return `<button class="stop" data-road="${r.id}" aria-expanded="${this.open === r.id}" aria-controls="bb-detail"><span class="o" aria-hidden="true"></span><span class="txt"><span class="nm">${esc(r.short)}</span>${lv ? `<span class="lv">${esc(lv.label)}: ${esc(lv.display)}${per}</span>` : `<span class="lv">${esc(r.stat.big)}</span>`}</span></button>`;
+              return `<button class="stop" data-road="${r.id}" aria-expanded="${this.open === r.id}" aria-controls="bb-detail"><span class="o" aria-hidden="true"></span><span class="txt"><span class="nm">${esc(r.short)}</span>${lv ? `<span class="lv"><span class="livemark" aria-hidden="true"></span><span class="sr">Live: </span>${esc(lv.label)}: ${esc(lv.display)}${per}</span>` : `<span class="lv">${esc(r.stat.mini || r.stat.big)} <span class="lvsrc">\u00b7 ${esc(r.stat.src)}</span></span>`}</span></button>`;
             }).join('')}</div>
             <span class="end">Better</span>
           </div>
@@ -695,9 +714,9 @@
         <p class="eyebrow"><i style="background:var(--fix)"></i>Fix it \u00b7 The roads to better</p>
         <h2 id="bb-roads">Ten roads from today to better</h2>
         <p class="lede" style="margin-top:14px">Each stop is one idea. Tap it for the problem, the evidence, the honest trade-off, and one thing you can do this week.</p>
-        <div class="legend"><span><span class="dot bad"></span>a road (policy idea)</span><span><span class="dot better"></span>numbers marked live update on their own</span></div>
+        <div class="legend"><span><span class="legstop" aria-hidden="true"></span>a stop is one road (a policy idea)</span><span><span class="livemark" aria-hidden="true"></span>live numbers update on their own</span></div>
         <div class="mapbox">${lines}</div>
-        <div id="bb-detail" aria-live="polite"></div>
+        <div id="bb-detail"></div>
       </div></section>`;
     }
 
@@ -711,10 +730,14 @@
       const box = this.root.getElementById('bb-detail');
       const line = this.root.querySelector(`.stop[data-road="${id}"]`);
       if (line) line.closest('.line').after(box);
-      box.innerHTML = `<article class="detail" tabindex="-1">
+      box.innerHTML = `<article class="detail" tabindex="-1" aria-labelledby="bb-dh">
+        <div class="dtools">
+          <button class="tool" data-act="share-road"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>Share this road</button>
+          <button class="tool" data-act="close-road" aria-label="Close ${esc(r.short)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button>
+        </div>
         <div>
           <div class="rg">${esc(rg.name)} \u00b7 Road ${i + 1} of ${ROADS.length}</div>
-          <h3>${esc(r.title)}</h3>
+          <h3 id="bb-dh">${esc(r.title)}</h3>
           <p class="rd">${esc(r.road)}</p>
           <div class="block"><b>What the evidence says</b><ul class="ev">${r.evidence.map((e) => `<li>${esc(e.t)} <span class="s">\u2014 <a href="${esc(e.url)}" ${e.url.startsWith('#') ? '' : 'target="_blank" rel="noopener"'}>${esc(e.src)}</a></span></li>`).join('')}</ul></div>
           <div class="block"><b>The honest trade-off</b><p class="trade">${esc(r.tradeoff)}</p></div>
@@ -728,8 +751,35 @@
         <nav class="pager" aria-label="More roads"><button data-road="${prev.id}">\u2190 ${esc(prev.short)}</button><button data-road="${next.id}">${esc(next.short)} \u2192</button></nav>
       </article>`;
       box.querySelectorAll('[data-road]').forEach((b) => b.addEventListener('click', () => this.showRoad(b.dataset.road)));
+      box.querySelector('[data-act="close-road"]').addEventListener('click', () => this.closeRoad());
+      box.querySelector('[data-act="share-road"]').addEventListener('click', () => this.share({ title: `${r.title}: better&bad`, text: r.road, url: `${PAGE_URL}?road=${r.id}` }));
+      box.firstElementChild.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); this.closeRoad(); } });
+      if (scroll) this.setRoadParam(id);
       box.querySelectorAll('[data-jump]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); this.jump(a.dataset.jump); }));
       if (scroll) { const el = box.firstElementChild; el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); el.focus({ preventScroll: true }); }
+    }
+
+    closeRoad() {
+      const id = this.open; this.open = null;
+      this.root.querySelectorAll('.stop').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      this.root.getElementById('bb-detail').innerHTML = '';
+      this.setRoadParam(null);
+      const stop = id && this.root.querySelector(`.stop[data-road="${id}"]`);
+      if (stop) stop.focus();
+    }
+
+    // Keep ?road= in the address bar in step with the open road, so it can be bookmarked or copied.
+    setRoadParam(id) {
+      try {
+        const u = new URL(location.href);
+        if (id) u.searchParams.set('road', id); else u.searchParams.delete('road');
+        history.replaceState(history.state, '', u.toString());
+      } catch (e) { /* sandboxed frames can refuse; the share button still works */ }
+    }
+
+    async share(data) {
+      try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(data.url); this.toast('Link copied'); } catch (e) { this.toast(data.url); }
     }
 
     moveSection() {
@@ -738,10 +788,25 @@
         <p class="eyebrow"><i style="background:var(--fix)"></i>Your move</p>
         <h2 id="bb-move">Better doesn\u2019t happen by itself</h2>
         <p class="lede" style="margin-top:14px">Every line on this map got better because somebody pushed. Three ways to push.</p>
-        <div class="moves">
-          <div class="mv"><div class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></div><h3>Share the map</h3><p>Send it to the friend who thinks everything is getting worse, and the one who thinks nothing needs fixing.</p><button class="btn" data-act="share">Share this page</button></div>
-          <div class="mv"><div class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3>Talk to your reps</h3><p>Pick one road. Email your representative and ask where they stand. Short, specific and polite gets read.</p><a class="btn" href="https://www.congress.gov/members/find-your-member" target="_blank" rel="noopener">Find your reps</a></div>
-          <div class="mv"><div class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><h3>Stay empirical</h3><p>One topic a week: the chart, the story, and the fix. Free, in your inbox.</p><button class="btn" data-act="subscribe">Subscribe</button></div>
+        <div class="subpanel">
+          <div>
+            <p class="k-in">Stay empirical</p>
+            <h3>One topic a week: the chart, the story, and the fix.</h3>
+            <p>Free, in your inbox.</p>
+          </div>
+          <div class="subgo"><button class="btn onink" data-act="subscribe">Subscribe</button></div>
+        </div>
+        <div class="also">
+          <div class="alt">
+            <h3>Share the map</h3>
+            <p>Send it to the friend who thinks everything is getting worse, and the one who thinks nothing needs fixing.</p>
+            <button class="btn ghost" data-act="share">Share this page</button>
+          </div>
+          <div class="alt">
+            <h3>Talk to your reps</h3>
+            <p>Pick one road. Email the person who represents you and ask where they stand. Short, specific and polite gets read. Several of these roads run through your statehouse, not Congress.</p>
+            <p class="links"><a href="https://openstates.org/find_your_legislator/" target="_blank" rel="noopener">Find your state legislators \u2192</a><a href="https://www.congress.gov/members/find-your-member" target="_blank" rel="noopener">Find your member of Congress \u2192</a></p>
+          </div>
         </div>
         <p class="how">How this works: the live numbers come from <a href="https://github.com/better-and-bad/ticker" target="_blank" rel="noopener">an open-source pipeline</a> that pulls BLS, BEA, Federal Reserve, Freddie Mac, EIA, University of Michigan, CDC and World Bank data every weekday, sanity-checks it, and publishes it. The charts load straight from the World Bank. Spot an error? Tell me on <a href="https://www.instagram.com/better_and_bad/" target="_blank" rel="noopener">Instagram</a> and I\u2019ll fix it.</p>
       </div></section>`;
@@ -781,14 +846,10 @@
         if (!this.wbCache[this.series]) this.loadSeries(this.series);
       }));
       $$('.stop').forEach((b) => b.addEventListener('click', () => {
-        if (this.open === b.dataset.road) { this.open = null; b.setAttribute('aria-expanded', 'false'); this.root.getElementById('bb-detail').innerHTML = ''; }
+        if (this.open === b.dataset.road) this.closeRoad();
         else this.showRoad(b.dataset.road);
       }));
-      $$('[data-act="share"]').forEach((b) => b.addEventListener('click', async () => {
-        const data = { title: 'The Better Map \u2014 better&bad', text: 'Our world is better. And still bad. Here\u2019s the map to better:', url: PAGE_URL };
-        try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { return; }
-        try { await navigator.clipboard.writeText(PAGE_URL); this.toast('Link copied'); } catch (e) { this.toast(PAGE_URL); }
-      }));
+      $$('[data-act="share"]').forEach((b) => b.addEventListener('click', () => this.share({ title: 'The Better Map \u2014 better&bad', text: 'Our world is better. And still bad. Here\u2019s the map to better:', url: PAGE_URL })));
       $$('[data-act="subscribe"]').forEach((b) => b.addEventListener('click', () => {
         const ev = new CustomEvent('bb-subscribe', { bubbles: true, composed: true, cancelable: true });
         this.dispatchEvent(ev);
