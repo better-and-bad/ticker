@@ -1,0 +1,53 @@
+# econdb signals — built 2026-12-12
+
+106 series, 236,687 observations. Failures: 0
+
+## Fresh this week (new data in last 7 days)
+
+- [7.5] Financial conditions (Chicago Fed) has risen 15 weeks in a row (now -0.42) (bad)
+- [5.5] Gas price (regular gallon) has fallen 11 weeks in a row (now $3.46) (better)
+- [4.7] Economic policy uncertainty moved 350 in one period (3.1 std devs); biggest since Nov 2026 (bad)
+- [4.2] New car inflation has risen 7 months in a row (now +0.8% y/y) (bad)
+- [3.0] Dollar index (broad) has risen 6 weeks in a row (now 125) (neutral)
+- [1.9] Continuing jobless claims at 1.66M: lowest since Feb 2023 (4 yrs) (better)
+- [1.7] Grocery inflation (food at home) at +3.1% y/y: highest since Jul 2023 (3 yrs) (bad)
+- [1.6] Food inflation at +3.4% y/y: highest since Sep 2023 (3 yrs) (bad)
+- [1.1] 5-yr inflation expectations (bond market) at 2.1%: lowest since Sep 2024 (2 yrs) (neutral)
+- [1.0] Yield curve (10y minus 2y) at 0.14%: lowest since Dec 2024 (2 yrs) (neutral)
+
+## All current signals
+
+- [10.0] Federal debt at $39.46T: highest on record (data since 1966)
+- [10.0] Real median household income at $87,460: highest on record (data since 1984)
+- [10.0] Copper price at $14,508: highest on record (data since 1992)
+- [10.0] Federal interest payments at $1.33T: highest on record (data since 1947)
+- [8.0] Credit card delinquency rate has fallen 9 quarters in a row (now 2.8%)
+- [7.5] Financial conditions (Chicago Fed) has risen 15 weeks in a row (now -0.42)
+- [6.2] Rental vacancy rate at 7.6%: highest since Jan 2014 (12 yrs)
+- [5.5] Gas price (regular gallon) has fallen 11 weeks in a row (now $3.46)
+- [4.7] Economic policy uncertainty moved 350 in one period (3.1 std devs); biggest since Nov 2026
+- [4.2] New car inflation has risen 7 months in a row (now +0.8% y/y)
+- [4.0] Federal debt has risen 4 quarters in a row (now $39.46T)
+- [3.2] Building permits at 1.30M: lowest since May 2020 (6 yrs)
+- [3.0] Dollar index (broad) has risen 6 weeks in a row (now 125)
+- [3.0] Customs duties (tariff revenue) has fallen 3 quarters in a row (now $275.3B)
+- [2.8] Average hourly earnings at +3.0% y/y: lowest since May 2021 (6 yrs)
+- [2.6] Median home sale price at $393,300: lowest since Apr 2021 (5 yrs)
+- [2.5] Share of unemployed out 27+ weeks at 28.0%: highest since Dec 2021 (5 yrs)
+- [2.2] Money supply (M2) at +5.9% y/y: highest since May 2022 (4 yrs)
+- [2.2] Import prices at +9.1% y/y: highest since Jun 2022 (4 yrs)
+- [2.0] Retail sales at +6.8% y/y: highest since Oct 2022 (4 yrs)
+- [2.0] Producer prices (PPI final demand) at +6.5% y/y: highest since Nov 2022 (4 yrs)
+- [1.9] Continuing jobless claims at 1.66M: lowest since Feb 2023 (4 yrs)
+- [1.7] PCE inflation at +3.8% y/y: highest since May 2023 (3 yrs)
+- [1.7] Grocery inflation (food at home) at +3.1% y/y: highest since Jul 2023 (3 yrs)
+- [1.6] Credit card delinquency rate at 2.8%: lowest since Apr 2023 (3 yrs)
+- [1.6] Food inflation at +3.4% y/y: highest since Sep 2023 (3 yrs)
+- [1.5] Federal surplus/deficit (% of GDP) at -5.8%: highest since Jan 2022 (3 yrs)
+- [1.5] Real GDP growth (annualized) at 4.3%: highest since Jul 2023 (3 yrs)
+- [1.5] Core PCE inflation (Fed target gauge) at +3.3% y/y: highest since Nov 2023 (3 yrs)
+- [1.4] Recession probability (smoothed) at 1.2%: highest since Jan 2024 (3 yrs)
+- [1.3] Hispanic unemployment rate at 4.5%: lowest since Mar 2024 (3 yrs)
+- [1.2] Job openings at 7.74M: highest since May 2024 (2 yrs)
+- [1.1] 5-yr inflation expectations (bond market) at 2.1%: lowest since Sep 2024 (2 yrs)
+- [1.0] Yield curve (10y minus 2y) at 0.14%: lowest since Dec 2024 (2 yrs)
