@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T18:59:16Z",
+  "generated_at": "2026-12-21T22:07:28Z",
   "indicators": [
     {
       "id": "unemployment",
@@ -229,11 +229,11 @@
       "change_label": "vs. a year ago",
       "is_better": null,
       "tag": "neutral",
-      "as_of": "2026-12-18",
-      "as_of_label": "Dec 18, 2026",
+      "as_of": "2026-12-21",
+      "as_of_label": "Dec 21, 2026",
       "frequency": "daily",
       "status": "ok",
-      "last_updated": "2026-12-18T18:59:16Z",
+      "last_updated": "2026-12-21T22:07:28Z",
       "source": "Federal Reserve via FRED",
       "source_url": "https://fred.stlouisfed.org/series/DFEDTARU",
       "series": "DFEDTARL, DFEDTARU",
