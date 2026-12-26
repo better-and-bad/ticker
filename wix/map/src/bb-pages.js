@@ -283,8 +283,8 @@
       ['welfare-payments', 'Income policy #2', 'proposed', 'Proposed', 'cliffs'],
       ['school-choice', 'Income policy #3', 'debated', 'Debated', 'schools'],
     ] },
-    { k: 'Family policy', h: 'Raising kids shouldn’t cost more than rent.', items: [
-      ['i-ve-babysat-more-kids-than-maryland-allows', 'Family policy #1', 'debated', 'Debated', 'licensing'],
+    { k: 'Opportunity policy', h: 'Let’s revive the American Dream: an equal shot for everyone.', items: [
+      ['i-ve-babysat-more-kids-than-maryland-allows', 'Opportunity policy #1', 'debated', 'Debated', 'licensing'],
     ] },
     { k: 'Corruption policy', h: 'We need to change how politics is played.', items: [
       ['end-the-fed', 'Corruption policy #1', 'radical', 'Radical', 'money'],
