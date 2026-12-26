@@ -128,8 +128,8 @@
   .shead .k { font: 800 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--fixInk); }
   .shead h2 { font-size: clamp(24px, 2.6vw, 30px); margin-top: 8px; }
   .rows { display: flex; flex-direction: column; }
-  .row { display: grid; grid-template-columns: 150px 1fr auto; gap: 22px; align-items: center; padding: 20px 0; border-bottom: 1px dashed var(--grid); text-decoration: none; }
-  .row .im { width: 150px; aspect-ratio: 4 / 3; border-radius: 12px; background: #efe8db center / cover no-repeat; }
+  .row { display: grid; grid-template-columns: 240px 1fr auto; gap: 26px; align-items: center; padding: 20px 0; border-bottom: 1px dashed var(--grid); text-decoration: none; }
+  .row .im { width: 240px; aspect-ratio: 16 / 10; border-radius: 12px; background: #efe8db center / cover no-repeat; }
   .row .k { font: 800 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
   .row h3 { margin-top: 6px; }
   .row p { font: 400 15.5px/1.55 var(--serif); color: #444; margin: 6px 0 0; }
@@ -208,8 +208,8 @@
   .sig { font: italic 400 22px/1.4 var(--serif); margin-top: 8px; }
 
   @media (max-width: 900px) {
-    .row { grid-template-columns: 96px 1fr; gap: 14px; }
-    .row .im { width: 96px; }
+    .row { grid-template-columns: 200px 1fr; gap: 16px 20px; }
+    .row .im { width: 200px; }
     .row .side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
     .panel, .now, .about-hero { grid-template-columns: 1fr; }
     .steps, .beliefs, .ways { grid-template-columns: 1fr; }
@@ -218,6 +218,10 @@
     .spine { max-width: 260px; }
     section { padding: 48px 0; }
     .frow .lab { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .row { grid-template-columns: 1fr; gap: 14px; }
+    .row .im { width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
   `;
@@ -300,7 +304,7 @@
           <div class="rows">${s.items.map(([slug, label, st, stLabel, rd]) => {
             const p = this.bySlug(slug); if (!p) return ''; shown.add(slug);
             return `<div class="row">
-              <a href="${esc(p.url)}" target="_top" class="im" style="background-image:url('${esc(imgUrl(p.img, 300, 225))}')" aria-label="${esc(p.title)}"></a>
+              <a href="${esc(p.url)}" target="_top" class="im" style="background-image:url('${esc(imgUrl(p.img))}')" aria-label="${esc(p.title)}"></a>
               <div><div class="k">${esc(label)}</div><h3><a href="${esc(p.url)}" target="_top" style="text-decoration:none">${esc(p.title)}</a></h3><p>${esc(short(p.excerpt, 170))}</p>
                 <div style="margin-top:10px"><a class="roadlink" href="${road(rd)}" target="_top">On the map: ${esc(ROAD_NAME[rd])} \u2192</a></div></div>
               <div class="side"><span class="status st-${st}">${stLabel}</span><a class="go" href="${esc(p.url)}" target="_top">Read \u2192</a></div>
