@@ -312,7 +312,6 @@
       <section class="first"><div class="wrap">
         <p class="eyebrow"><i style="background:var(--fix)"></i>Fix it \u00b7 Policy</p>
         <h1>Ways to fix it.</h1>
-        <p class="lede">Every proposal here starts with a number that's wrong and ends with a change that would make it less wrong. Each one wears its status, so you know how far it is from real.</p>
         <blockquote class="quote">\u201cPolicy is a living, evolving thing, not just something from the past. We can make changes.\u201d<b>\u2014 Congresswoman Barbara Jordan</b></blockquote>
         <div class="legend"><span class="sub">Status:</span><span class="status st-start">Start here</span><span class="status st-traction">Gaining traction</span><span class="status st-proposed">Proposed</span><span class="status st-debated">Debated</span><span class="status st-radical">Radical</span></div>
         ${series}
