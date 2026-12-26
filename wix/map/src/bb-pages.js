@@ -29,7 +29,7 @@
   const TAX = {
     'what-is-poverty': ['Lens', 'Poverty & income', 'United States'],
     'american-s-well-being-is-better-than-advertised': ['Lens', 'Poverty & income', 'United States'],
-    'grandfamilies': ['Lens', 'Poverty & income', 'United States', 'cliffs'],
+    'grandfamilies': ['Lens', 'Family & childcare', 'United States', 'cliffs'],
     'main-street-couldn-t-hire-now-it-won-t': ['Lens', 'Work & jobs', 'United States', 'licensing'],
     'the-job-market-is-fine-if-you-already-have-one': ['Lens', 'Work & jobs', 'United States', 'licensing'],
     'burgernomics-what-big-mac-prices-say-about-int-l-economics': ['Lens', 'Money & trade', 'Global'],
@@ -42,6 +42,7 @@
     'occupational-licensing': ['Policy', 'Poverty & income', 'United States', 'licensing'],
     'welfare-payments': ['Policy', 'Poverty & income', 'United States', 'cliffs'],
     'school-choice': ['Policy', 'Education', 'United States', 'schools'],
+    'i-ve-babysat-more-kids-than-maryland-allows': ['Policy', 'Family & childcare', 'United States', 'licensing'],
     'end-the-fed': ['Policy', 'Money & trade', 'United States', 'money'],
     'liberation-day-tariffs': ['Policy', 'Money & trade', 'United States', 'growth'],
     'debt-death-spiral': ['Policy', 'Debt & budget', 'United States', 'debt'],
@@ -281,6 +282,9 @@
       ['occupational-licensing', 'Income policy #1', 'traction', 'Gaining traction', 'licensing'],
       ['welfare-payments', 'Income policy #2', 'proposed', 'Proposed', 'cliffs'],
       ['school-choice', 'Income policy #3', 'debated', 'Debated', 'schools'],
+    ] },
+    { k: 'Family policy', h: 'Raising kids shouldn’t cost more than rent.', items: [
+      ['i-ve-babysat-more-kids-than-maryland-allows', 'Family policy #1', 'debated', 'Debated', 'licensing'],
     ] },
     { k: 'Corruption policy', h: 'We need to change how politics is played.', items: [
       ['end-the-fed', 'Corruption policy #1', 'radical', 'Radical', 'money'],

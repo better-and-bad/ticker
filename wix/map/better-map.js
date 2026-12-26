@@ -88,6 +88,7 @@
       tradeoff: 'Some licenses save lives: surgeons, electricians, pilots. The fight isn\u2019t over them. It\u2019s over hair braiders, florists and interior designers.',
       move: { t: 'Look up your state\u2019s grade, then email your state legislator about it.', label: 'See your state\u2019s grade', url: 'https://ij.org/report/license-to-work-3/' },
       post: { t: 'Income Policy #1: Occupational Licensing', url: SITE + '/post/occupational-licensing' },
+      more: { t: 'I\u2019ve Babysat More Kids Than Maryland Allows', url: SITE + '/post/i-ve-babysat-more-kids-than-maryland-allows' },
     },
     {
       id: 'cliffs', region: 'work', short: 'Welfare as a path to work',
@@ -754,7 +755,7 @@
           <p class="rd">${esc(r.road)}</p>
           <div class="block"><b>What the evidence says</b><ul class="ev">${r.evidence.map((e) => `<li>${esc(e.t)} <span class="s">\u2014 <a href="${esc(e.url)}" ${e.url.startsWith('#') ? '' : 'target="_blank" rel="noopener"'}>${esc(e.src)}</a></span></li>`).join('')}</ul></div>
           <div class="block"><b>The honest trade-off</b><p class="trade">${esc(r.tradeoff)}</p></div>
-          ${r.post ? `<div class="block"><b>Jack\u2019s full take</b><a class="readon" href="${esc(r.post.url)}" target="_top">${esc(r.post.t)} \u2192</a></div>` : ''}
+          ${r.post ? `<div class="block"><b>Jack\u2019s full take</b><a class="readon" href="${esc(r.post.url)}" target="_top">${esc(r.post.t)} \u2192</a>${r.more ? `<br><a class="readon" href="${esc(r.more.url)}" target="_top">${esc(r.more.t)} \u2192</a>` : ''}</div>` : ''}
         </div>
         <div class="facts">
           ${lv ? `<div class="fact"><div class="fk"><span class="pulse ${this.tickerState === 'live' ? '' : 'off'}"></span>${r.context ? 'Context \u00b7 live' : 'Live'} \u00b7 ${esc(lv.as_of_label)}</div><div class="fv">${big(lv.display)}</div><div class="ft">${esc(lv.label)}: ${esc(lv.change_display)} ${esc(lv.change_label)}${lv.secondary ? `. ${esc(lv.secondary)}` : ''}</div>${r.context ? `<p class="ctx">${esc(r.context)}</p>` : ''}<div class="fs"><a href="${esc(lv.source_url)}" target="_blank" rel="noopener">${esc(lv.source)}</a></div></div>` : ''}
